@@ -9,5 +9,5 @@ Draft a pull request description for me to paste into GitHub.
    - **Summary**: what changed and why, in a few sentences.
    - **Evidence**: how it was verified (each command under `checks` in the config, manual checks) and anything not verified.
    - **Merge danger**: risks, migrations, breaking changes, or "none".
-   - A final line `Closes #<N>`, only with an issue.
+   - A final line, only with an issue: `Refs #<N>` when the issue file has any line whose first non-blank text is `- [ ]`, else `Closes #<N>`. `Closes` would close the issue on merge with work left, so with `Refs` the Summary names the tasks still open. With no issue file, always `Closes #<N>`: nothing ticks the GitHub body's tasks.
 5. End with the attribution line given in the session's system reminder, if one is present.
