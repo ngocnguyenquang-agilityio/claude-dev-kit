@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: `ship pr` ends the body with `Refs #N` when the issue file has an unticked `- [ ]` task, else `Closes #N`, so merging a partial PR no longer closes the issue (#79). `issue finish` names the tasks left, says the issue stays open, and offers no `gh issue close` after a `Refs` PR. With no issue file it always drafts `Closes #N`, since nothing ticks the tasks in a GitHub issue body. New evals `ship-pr-partial` (0 of 1 on the old wording, where the model improvised `Part of #14`; 3 of 3 on the new one) and `ship-pr-done` (every task ticked must still give `Closes #N`, 3 of 3), with the `sonnet` judge; `ship-commit` 7 of 9 over three runs of 3 on unchanged inputs (one run of 1 of 3, where the reply claimed it checked the working tree).
 - Changed: the package-manager guard lets read-only commands of other managers through (#87, A14): `view`, `info`, `show`, `ls`, `list`, `outdated`, `explain`, `why`, `help` and `--version` (bun: `pm ls`; yarn only `info`, `why` and `help`, since Yarn 2+ runs a `package.json` script for a name it does not build in), so `npm view` works in a pnpm project. `audit` stays blocked, and a flag before the subcommand makes the command not read-only.
 - Changed: README names Node 20+, the version CI tests, and SessionStart warns when Node is below 20 (#87, A18).
 - Fixed: handoff note paths keep the branch's `/` as folders (`.claude/wip/feat/a-b.md`), so `feat/a-b` and `feat-a/b` no longer collide (#87, A20). Old flat notes are not moved.

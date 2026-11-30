@@ -19,6 +19,7 @@ Bring the current `<type>/<slug>` branch to a ready-to-commit state. You commit,
 6. **Report.** Show the user:
    - The review: Block and Should fix items fixed, Scope items waiting for the user's decision, and the Nits and Follow-ups still open.
    - The check results.
+   - When step 5 left tasks unticked: name them and say the issue stays open, because the drafted PR ends `Refs #N`, not `Closes #N`.
    - The memory written, or "no durable fact".
    - The reviewer's spec table with an evidence column. For each acceptance criterion, name what proves it: a test name, a check command and its result, or a manual step you ran. A criterion with no evidence is "not verified", never "met".
    - The commit message and the PR title and body, drafted by following `ship`'s `commit.md` and `pr.md` with `N` (the `ship` skill itself is manual-only). Do not rewrite their format here. The status docs go in the same commit as the work. Only when the work is already committed, draft a `<type>(#N): mark issue done` commit for them on this same branch, so they land in the same PR.
@@ -26,4 +27,4 @@ Bring the current `<type>/<slug>` branch to a ready-to-commit state. You commit,
 
 Then stop. When the user says yes to a command, run that one command, and ask again before the next. Once the PR is open, CI runs on it. Read `gh pr checks` and report failures.
 
-With an issue, after the user merges the PR, check that `Closes #N` closed the issue (`gh issue view N`; it only closes automatically when the PR targets the repo's default branch). If it's still open, offer `gh issue close N`.
+With an issue, after the user merges a `Closes #N` PR, check that it closed the issue (`gh issue view N`; it only closes automatically when the PR targets the repo's default branch). If it's still open, offer `gh issue close N`. After a `Refs #N` PR, the issue stays open on purpose: say so and offer no `gh issue close`.
