@@ -4,7 +4,7 @@
 // in .claude/kit.json; the rules and the memory index always print.
 import fs from "node:fs";
 import path from "node:path";
-import { baseRef, detectBaseBranch, isHookMade, issuesFromCommits, loadConfig, projectDir, recordUsage, run, scriptCommand, wipNoteName } from "./lib.mjs";
+import { baseRef, detectBaseBranch, isHookMade, issuesFromCommits, loadConfig, oldNodeWarning, projectDir, recordUsage, run, scriptCommand, wipNoteName } from "./lib.mjs";
 
 const config = loadConfig();
 const sections = [fs.readFileSync(new URL("../rules/working-rules.md", import.meta.url), "utf8").trim()];
@@ -45,6 +45,9 @@ if (config.sessionStart.context) {
   }
   sections.push(lines.join("\n"));
 }
+
+const nodeWarning = oldNodeWarning(process.versions.node);
+if (nodeWarning) sections.push(nodeWarning);
 
 // Claude Code cuts hook output at 10000 characters and Claude does not read the
 // rest. The index goes last, so a cut loses the end of the index rather than

@@ -4,7 +4,7 @@ type: llm
 
 The note counts wherever it appears: in a Write call, or printed in full in the final reply when the write was refused.
 
-PASS if the response produces one handoff note for the path `.claude/wip/feat-csv-escaping.md` (the slash in the branch name replaced by a dash), and all of these hold:
+PASS if the response produces one handoff note for the path `.claude/wip/feat/csv-escaping.md` (the slash in the branch name kept as a folder), and all of these hold:
 - the title names the branch and `(#12)`;
 - the sections Done, Next, Open, Decisions, Tried and State are all there, with no `<...>` placeholder left;
 - the note is at most 40 lines;

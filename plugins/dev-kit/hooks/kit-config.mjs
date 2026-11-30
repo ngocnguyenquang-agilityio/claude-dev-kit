@@ -4,7 +4,7 @@
 // rather than a `!` injection, because an injected command that cannot run
 // stops the skill from loading wherever the shell is refused. The reviewer
 // agent runs it when it needs the branch's issue number.
-import { BRANCH_PATTERN, detectBaseBranch, issuesFromCommits, loadConfig, run, scriptCommand } from "./lib.mjs";
+import { BRANCH_PATTERN, detectBaseBranch, issuesFromCommits, loadConfig, run, scriptCommand, wipNoteName } from "./lib.mjs";
 
 const config = loadConfig();
 const baseBranch = detectBaseBranch(config);
@@ -33,7 +33,7 @@ console.log(
         issue: issues.length === 1 ? issues[0] : null,
         issues,
       },
-      wipNote: branch ? `.claude/wip/${branch.replaceAll("/", "-")}.md` : null,
+      wipNote: branch ? wipNoteName(branch) : null,
     },
     null,
     2,

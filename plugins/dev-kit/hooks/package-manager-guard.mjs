@@ -16,13 +16,29 @@ const RUNNER_REPLACEMENT = {
   bun: "bunx",
 };
 
+// Read-only subcommands of the other managers; they change nothing in the project.
+const READ_ONLY = {
+  npm: ["view", "info", "show", "ls", "list", "outdated", "explain", "why", "help"],
+  pnpm: ["view", "info", "ls", "list", "outdated", "why", "help"],
+  yarn: ["info", "why", "help"],
+  bun: ["pm ls", "outdated", "help"],
+};
+
+function isReadOnly(bin, args) {
+  if (args[0] === "--version") return true;
+  // A flag before the subcommand may take a value, so the subcommand can't be told apart.
+  const count = bin === "bun" && args[0] === "pm" ? 2 : 1;
+  return READ_ONLY[bin].includes(args.slice(0, count).join(" "));
+}
+
 const chosen = config.packageManager;
 const input = await readStdinJson();
 const command = input?.tool_input?.command ?? "";
 
 for (const words of commandSegments(command, { blankQuotes: true })) {
-  const bin = binaryName(words[commandIndex(words)]);
-  const blockedManager = MANAGERS.includes(bin) && bin !== chosen;
+  const index = commandIndex(words);
+  const bin = binaryName(words[index]);
+  const blockedManager = MANAGERS.includes(bin) && bin !== chosen && !isReadOnly(bin, words.slice(index + 1));
   const blockedRunner = bin in RUNNERS && RUNNERS[bin] !== chosen;
   if (blockedManager || blockedRunner) {
     const replacement = blockedRunner ? RUNNER_REPLACEMENT[chosen] : chosen;

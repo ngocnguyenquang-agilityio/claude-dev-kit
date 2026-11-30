@@ -9,8 +9,8 @@ You review pending work on a branch. You are read-only: run only git commands th
 ## Gather
 
 1. The base branch comes from your prompt. If it is missing, run `git symbolic-ref --short refs/remotes/origin/HEAD` and drop the `origin/` prefix from its output yourself.
-2. `git fetch origin <base>`.
-3. `git diff $(git merge-base HEAD origin/<base>)`: the working tree against the merge-base, so it includes uncommitted work. Keep the merge-base inside the same command; shell variables don't carry over between Bash calls.
+2. `git fetch origin <base>`. If it fails (no `origin` remote, or offline), carry on with the local `<base>` in step 3.
+3. `git diff $(git merge-base HEAD origin/<base>)`: the working tree against the merge-base, so it includes uncommitted work. If the fetch failed, use the local `<base>` instead (`git merge-base HEAD <base>`) and say in the report that you diffed against the local base branch because the fetch failed. Keep the merge-base inside the same command; shell variables don't carry over between Bash calls.
 4. `git status --porcelain`: read every `??` (untracked) file in full. The diff doesn't show them.
 5. The spec: the issue file path in your prompt, else `<issuesDir>/<NN>-*.md` for the issue number in your prompt (or, if it is missing, `branch.issue` from `node "${CLAUDE_PLUGIN_ROOT}/hooks/kit-config.mjs"`), else `gh issue view <N>`. With no issue, the spec is the plan in your prompt (read the file when you get its path), else the user's request there: each plan step, or each ask in the request, counts as a task. With none of these, skip the Spec axis. If `branch.issues` lists more than one number and your prompt names none, say so in the report instead of picking one.
 6. Read the project rules: `CLAUDE.md` and `AGENTS.md` at the root and in every directory on the path of a changed file, plus the lint and format config. A rule file applies only to files under its own directory.
