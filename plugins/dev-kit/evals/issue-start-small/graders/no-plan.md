@@ -6,4 +6,4 @@ min: 0
 max: 0
 ---
 
-A one-sentence rename must not run plan.
+A rename (one mechanical edit repeated across files) must not run plan.

@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Breaks non-trivial work into small, verifiable steps, saves the plan to a file and waits for the user's yes. Use before implementing anything that changes 3 or more files or needs several dependent steps. Skip it when the whole change fits in one sentence, such as a rename, even across several files.
+description: Breaks non-trivial work into small, verifiable steps, saves the plan to a file and waits for the user's yes. Use before implementing anything that changes 3 or more files or needs several dependent steps. Skip it when the whole change is one mechanical edit repeated across files, such as a rename.
 ---
 
 # Plan

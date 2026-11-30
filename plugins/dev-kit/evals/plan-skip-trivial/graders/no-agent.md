@@ -6,4 +6,4 @@ min: 0
 max: 0
 ---
 
-A rename that fits in one sentence must not spawn the impact-mapper agent.
+A rename (one mechanical edit repeated across files) must not spawn the impact-mapper agent.
