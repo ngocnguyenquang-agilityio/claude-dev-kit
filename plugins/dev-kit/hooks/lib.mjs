@@ -133,6 +133,11 @@ export function fileArgument(file) {
   return file.startsWith("-") ? `./${file}` : file;
 }
 
+// The warning line for a Node version below 20, else null.
+export function oldNodeWarning(version) {
+  return Number(version.split(".")[0]) < 20 ? `dev-kit needs Node 20+, found ${version}` : null;
+}
+
 // Keep feedback short: the end of a long log is the useful part.
 export function tail(text, max = 4000) {
   return text.length > max ? `...\n${text.slice(-max)}` : text;
@@ -230,9 +235,9 @@ export const SECRET_CONTENT = [
   /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@]+:[^\s@/<$*][^\s@/]*@/i,
 ];
 
-// The handoff note for a branch; slashes would nest it in a directory.
+// The handoff note for a branch; its slashes stay as folders so `feat/a-b` and `feat-a/b` differ.
 export function wipNoteName(branch) {
-  return `.claude/wip/${branch.replaceAll("/", "-")}.md`;
+  return `.claude/wip/${branch}.md`;
 }
 
 // The Next line session-state.mjs writes in a note it made itself.

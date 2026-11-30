@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { oldNodeWarning } from "../plugins/dev-kit/hooks/lib.mjs";
 
 const hooksDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "plugins", "dev-kit", "hooks");
 const projects = [];
@@ -61,6 +62,7 @@ function branchWithCommits(branch, subjects, baseSubjects = []) {
   return project;
 }
 
+const npmProject = () => makeProject({ "package.json": {}, "package-lock.json": "{}" });
 const bash = (command) => ({ tool_name: "Bash", tool_input: { command } });
 const pnpmProject = () =>
   makeProject({
@@ -139,7 +141,13 @@ describe("kit-config", () => {
     const { branch, wipNote } = JSON.parse(runHook("kit-config.mjs", branchWithCommits("fix/login-crash", [])).out);
 
     assert.deepEqual(branch, { name: "fix/login-crash", type: "fix", slug: "login-crash", issue: null, issues: [] });
-    assert.equal(wipNote, ".claude/wip/fix-login-crash.md");
+    assert.equal(wipNote, ".claude/wip/fix/login-crash.md");
+  });
+
+  it("gives branches that differ only in / and - different note paths", () => {
+    const note = (name) => JSON.parse(runHook("kit-config.mjs", branchWithCommits(name, [])).out).wipNote;
+
+    assert.notEqual(note("feat/a-b"), note("feat-a/b"));
   });
 
   it("reads the issue number from the branch's <type>(#N) commits", () => {
@@ -200,6 +208,17 @@ describe("package-manager-guard", () => {
     ["pnpm dlx create-next-app", 0],
     ["git commit -m \"stop using npm\"", 0],
     ["cat <<EOF\nnpm install\nEOF", 0],
+    ["npm view react version", 0],
+    ["npm ls", 0],
+    ["yarn why x", 0],
+    ["yarn list", 2],
+    ["bun pm ls", 0],
+    ["npm --version", 0],
+    ["npm ls --depth=0", 0],
+    ["npm -C view install", 2],
+    ["npm --prefix dir ls", 2],
+    ["npm audit", 2],
+    ["bun pm cache rm", 2],
   ];
   for (const [command, expected] of cases) {
     it(`${expected === 2 ? "blocks" : "allows"} "${command.replace(/\n/g, "\\n")}" in a pnpm project`, () => {
@@ -216,6 +235,13 @@ describe("package-manager-guard", () => {
 
     assert.equal(runHook("package-manager-guard.mjs", project, bash("npx jest")).code, 0);
     assert.equal(runHook("package-manager-guard.mjs", project, bash("pnpm install")).code, 2);
+  });
+
+  it("lets another manager's read-only command through in an npm project", () => {
+    const project = npmProject();
+
+    assert.equal(runHook("package-manager-guard.mjs", project, bash("pnpm why x")).code, 0);
+    assert.equal(runHook("package-manager-guard.mjs", project, bash("pnpm add x")).code, 2);
   });
 
   it("enforces nothing in a project with no lockfile", () => {
@@ -871,6 +897,20 @@ describe("safety-guard on the memory store", () => {
 });
 
 describe("session-start", () => {
+  it("prints no Node warning on a supported Node", () => {
+    const { code, out } = runHook("session-start.mjs", makeProject({}, { git: true }));
+
+    assert.equal(code, 0);
+    assert.doesNotMatch(out, /needs Node 20\+/);
+  });
+
+  it("warns about a Node below 20 and stays quiet from 20 on", () => {
+    assert.equal(oldNodeWarning("18.19.0"), "dev-kit needs Node 20+, found 18.19.0");
+    assert.equal(oldNodeWarning("19.9.0"), "dev-kit needs Node 20+, found 19.9.0");
+    assert.equal(oldNodeWarning("20.0.0"), null);
+    assert.equal(oldNodeWarning("22.1.0"), null);
+  });
+
   it("prints the rules and the project context", () => {
     const project = makeProject({ "package.json": { scripts: { test: "x" } }, "pnpm-lock.yaml": "" }, { git: true });
 
@@ -985,7 +1025,7 @@ describe("session-start", () => {
 
   it("includes this branch's handoff note", () => {
     const project = makeProject(
-      { "package.json": {}, ".claude/wip/feat-3-search.md": "# WIP: feat/3-search\n\n## Next\n\n- wire the filter" },
+      { "package.json": {}, ".claude/wip/feat/3-search.md": "# WIP: feat/3-search\n\n## Next\n\n- wire the filter" },
       { git: true },
     );
     spawnSync("git", ["checkout", "-q", "-b", "feat/3-search"], { cwd: project });
@@ -1062,8 +1102,8 @@ describe("session-start", () => {
     it("prints the plan line before the handoff note", () => {
       const project = branchWithCommits("feat/search", ["feat(#3): add search"]);
       write(project, "half.md", plan("x", " "));
-      fs.mkdirSync(path.join(project, ".claude", "wip"), { recursive: true });
-      fs.writeFileSync(path.join(project, ".claude", "wip", "feat-search.md"), "# WIP: feat/search\n\n## Next\n\n- wire the filter\n");
+      fs.mkdirSync(path.join(project, ".claude", "wip", "feat"), { recursive: true });
+      fs.writeFileSync(path.join(project, ".claude", "wip", "feat", "search.md"), "# WIP: feat/search\n\n## Next\n\n- wire the filter\n");
 
       const { out } = runHook("session-start.mjs", project);
 
@@ -1084,9 +1124,9 @@ describe("session-start", () => {
   describe("handoff note freshness", () => {
     const git = (project, ...args) => spawnSync("git", args, { cwd: project, encoding: "utf8" }).stdout.trim();
     const writeNote = (project, state) => {
-      fs.mkdirSync(path.join(project, ".claude", "wip"), { recursive: true });
+      fs.mkdirSync(path.join(project, ".claude", "wip", "feat"), { recursive: true });
       fs.writeFileSync(
-        path.join(project, ".claude", "wip", "feat-search.md"),
+        path.join(project, ".claude", "wip", "feat", "search.md"),
         `# WIP: feat/search\n\n## Next\n\n- wire the filter\n\n## State\n\n${state}\n`,
       );
     };
@@ -1159,7 +1199,7 @@ describe("session-start", () => {
       const { out } = runHook("session-start.mjs", project);
 
       assert.doesNotMatch(out, /wire the filter/);
-      assert.match(out, /\.claude\/wip\/feat-search\.md/);
+      assert.match(out, /\.claude\/wip\/feat\/search\.md/);
       assert.match(out, /already merged into main/);
     });
 
@@ -1197,9 +1237,9 @@ describe("session-start", () => {
       it("says the note holds only an automatic State", () => {
         const project = branchWithCommits("feat/search", ["feat(#3): add search"]);
         const head = git(project, "rev-parse", "--short", "HEAD");
-        fs.mkdirSync(path.join(project, ".claude", "wip"), { recursive: true });
+        fs.mkdirSync(path.join(project, ".claude", "wip", "feat"), { recursive: true });
         fs.writeFileSync(
-          path.join(project, ".claude", "wip", "feat-search.md"),
+          path.join(project, ".claude", "wip", "feat", "search.md"),
           `# WIP: feat/search\n\n## Next\n\n- run /dev-kit:handoff for a full note\n\n## State\n\nHEAD ${head} · 0 dirty files · auto\n`,
         );
 
@@ -1719,8 +1759,8 @@ describe("context-nudge", () => {
   it("skips when the branch note was written after the session began", () => {
     const project = makeProject({}, { git: true });
     const branch = spawnSync("git", ["branch", "--show-current"], { cwd: project, encoding: "utf8" }).stdout.trim();
-    fs.mkdirSync(path.join(project, ".claude", "wip"), { recursive: true });
-    fs.writeFileSync(path.join(project, ".claude", "wip", `${branch.replaceAll("/", "-")}.md`), "note");
+    fs.mkdirSync(path.dirname(path.join(project, ".claude", "wip", `${branch}.md`)), { recursive: true });
+    fs.writeFileSync(path.join(project, ".claude", "wip", `${branch}.md`), "note");
 
     assert.equal(prompt(project, transcript(project, long()), sessionId()).out, "");
   });
@@ -1728,9 +1768,9 @@ describe("context-nudge", () => {
   it("still nudges when the branch note was made by a hook", () => {
     const project = makeProject({}, { git: true });
     const branch = spawnSync("git", ["branch", "--show-current"], { cwd: project, encoding: "utf8" }).stdout.trim();
-    fs.mkdirSync(path.join(project, ".claude", "wip"), { recursive: true });
+    fs.mkdirSync(path.dirname(path.join(project, ".claude", "wip", `${branch}.md`)), { recursive: true });
     fs.writeFileSync(
-      path.join(project, ".claude", "wip", `${branch.replaceAll("/", "-")}.md`),
+      path.join(project, ".claude", "wip", `${branch}.md`),
       "## Next\n\n- run /dev-kit:handoff for a full note\n",
     );
 
@@ -1789,7 +1829,7 @@ describe("session-state", () => {
     fs.writeFileSync(path.join(project, "b.txt"), "more");
 
     const { code, out } = runHook("session-state.mjs", project, { hook_event_name: "SessionEnd" });
-    const note = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8");
+    const note = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
 
     assert.equal(code, 0);
     assert.equal(out, "");
@@ -1807,7 +1847,7 @@ describe("session-state", () => {
 
     runHook("session-state.mjs", project);
 
-    assert.doesNotMatch(fs.readFileSync(noteOf(project, "feat-x.md"), "utf8"), /unique-file-content-marker/);
+    assert.doesNotMatch(fs.readFileSync(noteOf(project, "feat/x.md"), "utf8"), /unique-file-content-marker/);
   });
 
   it("writes nothing on the base branch, on a detached HEAD or on an empty branch", () => {
@@ -1829,15 +1869,15 @@ describe("session-state", () => {
   it("keeps every line of a handoff note, adds one Auto line and replaces it on the next run", () => {
     const project = cleanBranch("feat/x", ["feat: one"]);
     const original = handoffNote(git(project, "rev-parse", "--short", "HEAD"));
-    fs.mkdirSync(path.dirname(noteOf(project, "feat-x.md")), { recursive: true });
-    fs.writeFileSync(noteOf(project, "feat-x.md"), original);
+    fs.mkdirSync(path.dirname(noteOf(project, "feat/x.md")), { recursive: true });
+    fs.writeFileSync(noteOf(project, "feat/x.md"), original);
     const old = new Date("2026-01-01T10:00:00Z");
-    fs.utimesSync(noteOf(project, "feat-x.md"), old, old);
+    fs.utimesSync(noteOf(project, "feat/x.md"), old, old);
 
     runHook("session-state.mjs", project);
     fs.writeFileSync(path.join(project, "a.txt"), "x");
     runHook("session-state.mjs", project);
-    const lines = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8").split("\n");
+    const lines = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8").split("\n");
     const sha = git(project, "rev-parse", "--short", "HEAD");
 
     assert.equal(lines.filter((line) => line.startsWith("Auto:")).length, 1);
@@ -1846,17 +1886,17 @@ describe("session-state", () => {
       lines.filter((line) => !line.startsWith("Auto:")),
       original.split("\n"),
     );
-    assert.equal(fs.statSync(noteOf(project, "feat-x.md")).mtimeMs, old.getTime());
+    assert.equal(fs.statSync(noteOf(project, "feat/x.md")).mtimeMs, old.getTime());
   });
 
   it("appends the Auto line to a handoff note with no State heading", () => {
     const project = cleanBranch("feat/x", ["feat: one"]);
-    fs.mkdirSync(path.dirname(noteOf(project, "feat-x.md")), { recursive: true });
-    fs.writeFileSync(noteOf(project, "feat-x.md"), "# WIP\n\n- hand written\n");
+    fs.mkdirSync(path.dirname(noteOf(project, "feat/x.md")), { recursive: true });
+    fs.writeFileSync(noteOf(project, "feat/x.md"), "# WIP\n\n- hand written\n");
 
     runHook("session-state.mjs", project);
 
-    assert.match(fs.readFileSync(noteOf(project, "feat-x.md"), "utf8"), /^# WIP\n\n- hand written\nAuto: HEAD \w+ · 0 dirty files\n$/);
+    assert.match(fs.readFileSync(noteOf(project, "feat/x.md"), "utf8"), /^# WIP\n\n- hand written\nAuto: HEAD \w+ · 0 dirty files\n$/);
   });
 
   it("rewrites a hook-made note when new commits arrive", () => {
@@ -1865,7 +1905,7 @@ describe("session-state", () => {
     git(project, "commit", "-q", "--allow-empty", "-m", "feat: later");
 
     runHook("session-state.mjs", project);
-    const note = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8");
+    const note = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
 
     assert.match(note, /^- commit: feat: later$/m);
     assert.ok(note.includes(`HEAD ${git(project, "rev-parse", "--short", "HEAD")} `));
@@ -1880,7 +1920,7 @@ describe("session-state", () => {
     git(project, "mv", "old.txt", "new.txt");
 
     runHook("session-state.mjs", project);
-    const note = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8");
+    const note = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
 
     assert.equal(note.split("\n").filter((line) => line.startsWith("- uncommitted: ")).length, 1);
     assert.match(note, /^- uncommitted: new\.txt$/m);
@@ -1891,12 +1931,12 @@ describe("session-state", () => {
   it("keeps a CRLF handoff note in CRLF with one Auto line", () => {
     const project = cleanBranch("feat/x", ["feat: one"]);
     const original = handoffNote(git(project, "rev-parse", "--short", "HEAD")).replaceAll("\n", "\r\n");
-    fs.mkdirSync(path.dirname(noteOf(project, "feat-x.md")), { recursive: true });
-    fs.writeFileSync(noteOf(project, "feat-x.md"), original);
+    fs.mkdirSync(path.dirname(noteOf(project, "feat/x.md")), { recursive: true });
+    fs.writeFileSync(noteOf(project, "feat/x.md"), original);
 
     runHook("session-state.mjs", project);
     runHook("session-state.mjs", project);
-    const text = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8");
+    const text = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
     const lines = text.split("\r\n");
 
     assert.equal(text.replaceAll("\r\n", "").includes("\n"), false);
@@ -1910,7 +1950,7 @@ describe("session-state", () => {
   it("treats a hook-made note saved with CRLF as hook-made", () => {
     const project = cleanBranch("feat/x", ["feat: one"]);
     runHook("session-state.mjs", project);
-    const file = noteOf(project, "feat-x.md");
+    const file = noteOf(project, "feat/x.md");
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replaceAll("\n", "\r\n"));
     git(project, "commit", "-q", "--allow-empty", "-m", "feat: later");
 
@@ -1928,7 +1968,7 @@ describe("session-state", () => {
     fs.writeFileSync(path.join(project, "a.txt"), "x");
 
     const { code } = runHook("session-state.mjs", project);
-    const note = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8");
+    const note = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
 
     assert.equal(code, 0);
     assert.doesNotMatch(note, /^- commit: /m);
@@ -1943,7 +1983,7 @@ describe("session-state", () => {
     git(project, "reset", "-q", "--hard", "main");
 
     runHook("session-state.mjs", project);
-    const note = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8");
+    const note = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
 
     assert.match(note, /^- nothing committed or changed yet$/m);
     assert.doesNotMatch(note, /^- (commit|uncommitted): /m);
@@ -1955,7 +1995,7 @@ describe("session-state", () => {
     fs.writeFileSync(path.join(project, `${token}.txt`), "x");
 
     runHook("session-state.mjs", project);
-    const note = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8");
+    const note = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
 
     assert.doesNotMatch(note, /ghp_/);
     assert.match(note, /^- commit: feat: use <REDACTED>$/m);
@@ -1967,7 +2007,7 @@ describe("session-state", () => {
     for (let index = 0; index < 13; index++) fs.writeFileSync(path.join(project, `f${index}.txt`), "x");
 
     runHook("session-state.mjs", project);
-    const note = fs.readFileSync(noteOf(project, "feat-x.md"), "utf8");
+    const note = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
 
     assert.equal(note.split("\n").filter((line) => line.startsWith("- commit: ")).length, 10);
     assert.equal(note.split("\n").filter((line) => line.startsWith("- uncommitted: ")).length, 10);
@@ -1981,15 +2021,15 @@ describe("session-state", () => {
 
     runHook("session-state.mjs", project);
 
-    assert.ok(fs.readFileSync(noteOf(project, "feat-x.md"), "utf8").includes(`- commit: feat: ${"y".repeat(94)}\n`));
+    assert.ok(fs.readFileSync(noteOf(project, "feat/x.md"), "utf8").includes(`- commit: feat: ${"y".repeat(94)}\n`));
   });
 
-  it("turns a slash in the branch name into a dash in the note path", () => {
+  it("keeps the slashes in the branch name as folders in the note path", () => {
     const project = cleanBranch("fix/deep/name", ["fix: one"]);
 
     runHook("session-state.mjs", project);
 
-    assert.equal(fs.existsSync(noteOf(project, "fix-deep-name.md")), true);
+    assert.equal(fs.existsSync(noteOf(project, "fix/deep/name.md")), true);
   });
 });
 

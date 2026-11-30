@@ -14,14 +14,14 @@ Compact this conversation into one note per branch. The plugin's SessionStart ho
 
 ## Steps
 
-1. Gather: take `baseBranch`, `wipNote` and `branch.issue` from the config. Then run `git branch --show-current`, `git rev-parse --short HEAD`, `date "+%Y-%m-%d %H:%M"`, `git status --porcelain`, `git diff --stat HEAD`, and `git log --oneline origin/<baseBranch>..HEAD` (the remote ref, because the local one can be stale).
+1. Gather: take `baseBranch`, `wipNote` and `branch.issue` from the config. Then run `git branch --show-current`, `git rev-parse --short HEAD`, `date "+%Y-%m-%d %H:%M"`, `git status --porcelain`, `git diff --stat HEAD`, and `git log --oneline <base>..HEAD`. Use `origin/<baseBranch>` as `<base>` when `git rev-parse --verify --quiet origin/<baseBranch>` succeeds (the remote ref, because the local one can be stale), else the local `<baseBranch>`; then end the State line with `· base: local <baseBranch>`.
 2. Take `N` from `branch.issue`. When it is `null` (no commit names the issue yet), use the issue number this conversation worked on, for example from `issue start`; the note carries it to the next session until the first `<type>(#N)` commit does. With no issue, leave `(#N)` out of the title.
 3. Draft the note in the format below, then check it before writing:
    - No `<...>` placeholder is left.
    - Every file path it names exists (Glob).
    - Nothing looks like a token, key or password; replace any with `<REDACTED>`.
    - It is at most 40 lines. Move a longer list, such as a backlog, to an issue or a file under `docs/` and link to it.
-4. Write the note to the `wipNote` path (`.claude/wip/<branch>.md`, with every `/` in the branch name replaced by `-`). Add `.claude/wip/` to `.gitignore` if it is not there. Overwrite the file: one note per branch, always the latest.
+4. Write the note to the `wipNote` path (`.claude/wip/<branch>.md`, with the branch's `/` kept as folders; create the folders as needed). Add `.claude/wip/` to `.gitignore` if it is not there. Overwrite the file: one note per branch, always the latest.
 5. Print the path so the user can paste it into a new session.
 
 ## Note format
@@ -53,7 +53,7 @@ Before acting: run `git status` and `git log -3` and compare them with State. Wh
 
 ## State
 
-HEAD <sha> · <count> dirty files · checks: <pass | fail <names> | not run> · PR #<N> (only when this conversation named one) · skills to use next: <names, or "none">
+HEAD <sha> · <count> dirty files · checks: <pass | fail <names> | not run> · PR #<N> (only when this conversation named one) · skills to use next: <names, or "none"> · base: local <baseBranch> (only with no `origin/<baseBranch>`)
 ```
 
 ## Rules
