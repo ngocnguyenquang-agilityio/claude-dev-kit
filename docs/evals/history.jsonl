@@ -1,0 +1,4 @@
+{"date":"2026-11-30","commit":"ecc74feca07fed7a6f495183fc6749895661ecf5","case":"ship-commit","runs":3,"passes":1,"judge":"sonnet","ablation":"none"}
+{"date":"2026-11-30","commit":"ecc74feca07fed7a6f495183fc6749895661ecf5","case":"ship-pr-done","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-11-30","commit":"ecc74feca07fed7a6f495183fc6749895661ecf5","case":"ship-pr-partial","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-11-30","commit":"ecc74feca07fed7a6f495183fc6749895661ecf5","case":"ship-commit","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
