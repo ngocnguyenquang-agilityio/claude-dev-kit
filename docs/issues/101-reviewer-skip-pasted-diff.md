@@ -18,7 +18,7 @@ Pillar 1 (quality workflow). The `review` skill must always hand the review to t
 
 - [x] Reproduce with `--keep-temp` and read the failing trace to see why the skill went inline (use `debug` before changing any text)
 - [x] Fix the cause in `plugins/dev-kit/skills/review/SKILL.md` (likely the "Pasted diff" bullet or the spawn line: make it say the agent runs whatever the diff's size or source)
-- [ ] Re-run `review-pasted-diff` and the other four `review-*` cases, and record them with `scripts/eval-history.mjs record`
+- [x] Re-run `review-pasted-diff` and the other four `review-*` cases, and record them with `scripts/eval-history.mjs record`
 - [x] `CHANGELOG.md` under Unreleased
 
 ## Acceptance criteria

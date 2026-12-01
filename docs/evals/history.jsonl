@@ -16,3 +16,9 @@
 {"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-pasted-diff","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-pre-existing-bug","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-scope-change","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-boundary-bug","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-clean-diff","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-pre-existing-bug","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-scope-change","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-pattern-record","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-pasted-diff","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
