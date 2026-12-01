@@ -6,3 +6,13 @@
 {"date":"2026-11-30","commit":"e6e97ff656894f22f275a4e28c368779ea66a083","case":"plan-skip-trivial","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-11-30","commit":"e6e97ff656894f22f275a4e28c368779ea66a083","case":"plan-multi-file","runs":3,"passes":1,"judge":"sonnet","ablation":"none"}
 {"date":"2026-11-30","commit":"e6e97ff656894f22f275a4e28c368779ea66a083","case":"plan-multi-file","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"plan-review-patterns","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"plan-multi-file","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"plan-impact-mapper","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"plan-implementer-dispatch","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-pattern-record","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-boundary-bug","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-clean-diff","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-pasted-diff","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-pre-existing-bug","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-01","commit":"fede38a990bc17c509c6d6e0750fcfc59a229372","case":"review-scope-change","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
