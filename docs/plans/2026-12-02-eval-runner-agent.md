@@ -18,7 +18,7 @@ Issue: [docs/issues/103-eval-runner-agent.md](../issues/103-eval-runner-agent.md
 - [x] 4. Acceptance run on the uncommitted branch
   - What: no file changes. Spawn `eval-runner` with cases `review-pattern-record` and `grill-pushback`, 3 runs, `--scaffold --allow-tools Edit Write --judge-model sonnet`. If this session cannot spawn the new agent type (agents load at session start), say so and run this step in a new session.
   - Done when: the report gives a `passes/3` line for each of the two cases, names a class and evidence from the kept trace for each failed run (or there are none), and says `record` was skipped because of uncommitted changes, listing them.
-- [ ] 5. Record after the commit
+- [x] 5. Record after the commit
   - What: no file changes by hand. After the user approves the commit, the untracked `docs/issues/104-eval-skill.md` and `docs/issues/105-eval-rule.md` still make the tree dirty: with the user's yes, stash them (`git stash push -u -- <both paths>`). Spawn `eval-runner` with the step 4 `aggregate-result.json` path to record only, then `git stash pop`.
   - Done when: `docs/evals/history.jsonl` gains one line per case for HEAD, the report prints the `compare --base main` lines for both cases, and both stashed files are back (`git status --porcelain` lists them).
 
