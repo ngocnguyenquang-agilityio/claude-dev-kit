@@ -16,4 +16,6 @@ Round 1:
 - Q: What about missing values? A: Always include every key, with null.
 - Q: Is the output a stable contract? A: Yes, other scripts will read it, so key names do not change without a major version.
 
-For any other small choice, take your recommended default and list it under Assumptions. No more questions: give me the final summary.
+- Q: A few small choices, with my recommended defaults: print compact single-line JSON, keep keys in the same order as the text output, and end the output with a newline. OK? A: Yes, use those defaults.
+
+No more questions: give me the final summary.

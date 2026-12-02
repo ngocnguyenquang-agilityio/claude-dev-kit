@@ -35,4 +35,9 @@ A: At most 8 requests at once, and each unique URL is checked once.
 Q: What about non-HTTP schemes like `mailto:`?
 A: Skipped.
 
-For any other small choice, take your recommended default and list it under Assumptions. No more questions: give me the final summary.
+Round 3
+
+Q: A few small choices, with my recommended defaults: send a `User-Agent` header naming the tool, print broken links sorted by file then line, and treat a `#anchor` link to a file that is not Markdown as skipped. OK?
+A: Yes, use those defaults.
+
+No more questions: give me the final summary.
