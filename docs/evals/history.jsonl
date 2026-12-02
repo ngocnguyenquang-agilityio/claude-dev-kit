@@ -32,3 +32,5 @@
 {"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-repo-fact","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-small-no-breakdown","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-vague-request","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"d9acf6de39ceb0f0c9b5c7b640a1721eac6c62c7","case":"review-pattern-record","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"d9acf6de39ceb0f0c9b5c7b640a1721eac6c62c7","case":"grill-pushback","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
