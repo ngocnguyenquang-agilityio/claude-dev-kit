@@ -22,3 +22,8 @@
 {"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-scope-change","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-pattern-record","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-01","commit":"247ee8b0b56702d7164a7faa4a756b8503a76fbd","case":"review-pasted-diff","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"accfed2036a6b4fca2e0fc6d0f7de8f7019fa1ee","case":"grill-breakdown","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"accfed2036a6b4fca2e0fc6d0f7de8f7019fa1ee","case":"grill-pushback","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"accfed2036a6b4fca2e0fc6d0f7de8f7019fa1ee","case":"grill-repo-fact","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"accfed2036a6b4fca2e0fc6d0f7de8f7019fa1ee","case":"grill-small-no-breakdown","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"accfed2036a6b4fca2e0fc6d0f7de8f7019fa1ee","case":"grill-vague-request","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
