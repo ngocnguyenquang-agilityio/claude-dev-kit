@@ -27,3 +27,8 @@
 {"date":"2026-12-02","commit":"accfed2036a6b4fca2e0fc6d0f7de8f7019fa1ee","case":"grill-repo-fact","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-02","commit":"accfed2036a6b4fca2e0fc6d0f7de8f7019fa1ee","case":"grill-small-no-breakdown","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-02","commit":"accfed2036a6b4fca2e0fc6d0f7de8f7019fa1ee","case":"grill-vague-request","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-breakdown","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-pushback","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-repo-fact","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-small-no-breakdown","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-vague-request","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}

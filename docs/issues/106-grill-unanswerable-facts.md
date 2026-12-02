@@ -16,9 +16,9 @@
 
 ## Tasks
 
-- [ ] `plugins/dev-kit/skills/grill/SKILL.md`: say what happens to a fact that files, config and tools cannot answer (it is not asked; it goes in the round's note of facts as unknown and under Open risks), and phrase the round limit in checkable terms (nothing after the last option of the last question asks the user anything).
-- [ ] Re-run `grill-pushback` (3 runs) and the other `grill-*` cases with `--ablation none --judge-model sonnet`, record them with `node scripts/eval-history.mjs record`.
-- [ ] Add the gotcha to `docs/memory/skill-evals.md` and a `CHANGELOG.md` line.
+- [x] `plugins/dev-kit/skills/grill/SKILL.md`: say what happens to a fact that files, config and tools cannot answer (it is not asked; it goes in the round's note of facts as unknown and under Open risks), and phrase the round limit in checkable terms (nothing after the last option of the last question asks the user anything).
+- [x] Re-run `grill-pushback` (3 runs) and the other `grill-*` cases with `--ablation none --judge-model sonnet`, record them with `node scripts/eval-history.mjs record`.
+- [x] Add the gotcha to `docs/memory/skill-evals.md` and a `CHANGELOG.md` line.
 
 ## Acceptance criteria
 
