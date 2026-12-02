@@ -6,11 +6,11 @@ This repo only, not the plugin. Running evals means many full sessions with long
 
 ## Tasks
 
-- [ ] `.claude/agents/eval-runner.md` (Sonnet; tools: Read, Grep, Glob, Bash). Input: case names, the number of runs (default 3), and extra flags such as `--scaffold` or `--allow-tools`.
-- [ ] Run `claude plugin eval` with `--keep-temp`. For each failed run, read the reply (the last `result` line of `out/trace.jsonl`) and the grader votes. Classify the failure as a skill miss, a grader miss or a judge miss. Read only `out/`, and never run git in the kept folder.
-- [ ] After the commit, run `node scripts/eval-history.mjs record` and `compare --base main`. When the working tree has uncommitted changes, say so and skip recording.
-- [ ] Report: each case with its pass count out of N, the cause of each failure, and any new gotcha for the main session to add to `docs/memory/skill-evals.md`. The agent does not write memory itself.
-- [ ] `README.md` (a contributor section) and `CHANGELOG.md` under Unreleased.
+- [x] `.claude/agents/eval-runner.md` (Sonnet; tools: Read, Grep, Glob, Bash). Input: case names, the number of runs (default 3), and extra flags such as `--scaffold` or `--allow-tools`.
+- [x] Run `claude plugin eval` with `--keep-temp`. For each failed run, read the reply (the last `result` line of `out/trace.jsonl`) and the grader votes. Classify the failure as a skill miss, a grader miss or a judge miss. Read only `out/`, and never run git in the kept folder.
+- [x] After the commit, run `node scripts/eval-history.mjs record` and `compare --base main`. When the working tree has uncommitted changes, say so and skip recording.
+- [x] Report: each case with its pass count out of N, the cause of each failure, and any new gotcha for the main session to add to `docs/memory/skill-evals.md`. The agent does not write memory itself.
+- [x] `README.md` (a contributor section) and `CHANGELOG.md` under Unreleased.
 
 ## Acceptance criteria
 

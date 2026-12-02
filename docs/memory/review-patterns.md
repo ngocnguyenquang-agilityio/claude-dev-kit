@@ -5,3 +5,4 @@
 - Rule that claims a complete list of exceptions but leaves out steps that cannot apply: 1 (last seen 2026-12-01)
 - Guessing where a per-run output lives instead of reading the path the producer already records: 1 (last seen 2026-12-02)
 - A mode that does more work than the spec it implements asks for: 1 (last seen 2026-12-02)
+- Example name written in a form a checker reads as a real path: 1 (last seen 2026-12-02)
