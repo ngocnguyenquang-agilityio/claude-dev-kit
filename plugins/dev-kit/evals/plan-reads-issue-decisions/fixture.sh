@@ -62,7 +62,7 @@ Users want loud greetings. Add a `--shout` flag that upper-cases the output of `
 - The flag may appear anywhere in the arguments, before or after the command and the name.
 - There is no short alias such as `-s`.
 - Upper-casing uses `toUpperCase()` with no locale handling.
-- `--shout` with no name prints the usual usage error.
+- `--shout` with no name prints the usage line, the same as an unknown command does.
 
 ## Tasks
 
