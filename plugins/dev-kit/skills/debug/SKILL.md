@@ -51,4 +51,4 @@ Always report the root cause, the regression test and what was not verified. A s
 
 ## Secrets
 
-Redact tokens, keys and personal data in anything you print or save as `<REDACTED>`.
+Redact tokens, keys and personal data as `<REDACTED>` in every reply and every file you write, including quotes from a log the user pasted. Redact the whole value: do not repeat any part of it, such as its middle or an identifying marker. Naming the kind of secret ("an API key") is fine.

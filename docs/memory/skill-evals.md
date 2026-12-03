@@ -17,3 +17,4 @@
 - Eval reports keep the judge's votes but not its reasons or the reply. Run with `--keep-temp` to read a failure: the reply is the last `result` line of `<temp>/out/trace.jsonl`. Read only `out/`, never run git inside the kept folder (#86).
 - Each run's entry in `aggregate-result.json` has its own `tracePath` to its kept trace; read a failed run's reply from there, never guess the newest claude-eval folder, since every run gets its own folder (#103).
 - An agent file created during a session could not be spawned right away in that session; run its first eval from a new session (#103).
+- A `regex` grader on a report file cannot see a secret echoed in the chat reply; grade the reply with an `llm` grader and state in it what a bare prefix (`sk_live_`) may show, since a judge split 2 to 1 on that before the criteria said so. `debug-secret-redaction` failed run 1 of 3 on the first skill text because the reply printed part of the key (#104).

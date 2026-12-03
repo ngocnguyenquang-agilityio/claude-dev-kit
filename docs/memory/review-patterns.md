@@ -9,3 +9,4 @@
 - A new rule added beside an older rule it contradicts, left unreconciled: 1 (last seen 2026-12-03)
 - Plan step boxes left unticked after the step is done: 1 (last seen 2026-12-03)
 - Behaviour change shipped without a changelog line or the matching sibling grader update: 1 (last seen 2026-12-03)
+- A grader pattern that checks only part of what its rule forbids, so a partial leak passes: 1 (last seen 2026-12-03)
