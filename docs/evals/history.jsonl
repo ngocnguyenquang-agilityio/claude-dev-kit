@@ -45,3 +45,4 @@
 {"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"plan-reads-issue-decisions","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"issue-new-bug","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"issue-new-template","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"ebbbec8a2b288f92347aa8f1036c1fca13aaf4bb","case":"grill-closing-question","runs":3,"passes":2,"ablation":"none"}
