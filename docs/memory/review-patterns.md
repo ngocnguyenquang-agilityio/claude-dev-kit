@@ -6,3 +6,5 @@
 - Guessing where a per-run output lives instead of reading the path the producer already records: 1 (last seen 2026-12-02)
 - A mode that does more work than the spec it implements asks for: 1 (last seen 2026-12-02)
 - Example name written in a form a checker reads as a real path: 1 (last seen 2026-12-02)
+- A new rule added beside an older rule it contradicts, left unreconciled: 1 (last seen 2026-12-03)
+- Plan step boxes left unticked after the step is done: 1 (last seen 2026-12-03)

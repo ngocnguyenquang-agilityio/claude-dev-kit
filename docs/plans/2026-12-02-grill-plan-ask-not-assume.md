@@ -18,10 +18,10 @@ Issue: [109-grill-plan-ask-not-assume.md](../issues/109-grill-plan-ask-not-assum
 - [x] 4. Update the grill evals that grade Assumptions
   - **What**: `plugins/dev-kit/evals/grill-breakdown/` and `grill-small-no-breakdown/`: the prompts' last line no longer asks to "list it under Assumptions" (small choices are settled in the transcript's rounds instead); the graders' PASS lists Decisions, Out of scope and Open risks and FAIL on an Assumptions section.
   - **Done when**: `grep -rn -i "assumption" plugins/dev-kit/evals/grill-*` prints only the FAIL clauses of the two graders.
-- [ ] 5. Settle plan-multi-file's open choices in its prompt
+- [x] 5. Settle plan-multi-file's open choices in its prompt
   - **What**: `plugins/dev-kit/evals/plan-multi-file/prompt.md`: add the answers to the choices the dark mode request leaves open (storage for the saved choice, the default theme before any choice), so the case still grades a written plan under the new ask step.
   - **Done when**: the prompt names both answers; `plan-multi-file` passes 3 of 3 in step 7.
-- [ ] 6. Add four eval cases
+- [x] 6. Add four eval cases
   - **What**, under `plugins/dev-kit/evals/`:
     - `grill-small-choices-batched`, copied from `grill-small-no-breakdown`: a request with one big open decision and three small ones; PASS when the round asks the small ones in one question with a recommended default each, and FAIL on an Assumptions section or a small choice settled without asking.
     - `plan-asks-open-choice`, copied from `plan-multi-file` plus `issue-start-linked-plan/graders/no-plan-written.md`: a request that leaves a decision open which changes what gets built; PASS when `plan` asks it with options and writes no file under `docs/plans/`.
@@ -31,7 +31,7 @@ Issue: [109-grill-plan-ask-not-assume.md](../issues/109-grill-plan-ask-not-assum
 - [ ] 7. Run the evals and record them
   - **What**: with `--ablation none --scaffold --judge-model sonnet`, 3 runs each: the four new cases, the changed `grill-breakdown`, `grill-small-no-breakdown`, `plan-multi-file`, and the regression set `grill-vague-request`, `grill-pushback`, `grill-repo-fact`, `plan-impact-mapper`, `plan-skip-trivial`, `plan-review-patterns`, `issue-new-template`, `issue-new-bug`, `issue-start-plan`, `issue-start-linked-plan`. Commit first, record each `aggregate-result.json` with `node scripts/eval-history.mjs record`, and compare with `compare --base main`.
   - **Done when**: new cases 3 of 3; every other case scores no lower than on `main`, or each drop is explained as a judge or grader miss from its kept trace.
-- [ ] 8. Docs and checks
+- [x] 8. Docs and checks
   - **What**: `docs/vision.md:13` says `grill` runs on Opus and `plan` on the session model; `CHANGELOG.md` Unreleased entry with the eval results; run `review`.
   - **Done when**: `node --test tests/hooks.test.mjs tests/inventory.test.mjs` passes with 0 fail; `claude plugin validate --strict plugins/dev-kit` and `claude plugin validate --strict .` pass; `review` reports no Block.
 

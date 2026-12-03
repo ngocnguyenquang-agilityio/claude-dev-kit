@@ -13,7 +13,7 @@ Turn the request into an ordered list of small steps. Each step must be independ
 2. Find what the change touches and what it can reuse:
    - Spawn the `impact-mapper` agent (`subagent_type: "dev-kit:impact-mapper"`) with the change in plain words, and build the steps from its report. Reuse the functions and patterns it lists; name them by path.
    - Before deciding what changes in a Confirmed file, read the lines the report cites. Treat Likely and Possible items and its Blind spots as things to check, not facts.
-   - If it fails, finds nothing or the project has no code yet, plan from what you can read yourself, mark the paths you guessed and list them under Open questions; do not stop to ask first.
+   - If it fails, finds nothing or the project has no code yet, plan from what you can read yourself, mark the paths you guessed and list them under Open questions; do not stop to ask first (paths only, decisions are still asked in step 3).
    - When `docs/memory/review-patterns.md` exists, read it too. It lists kinds of mistakes past reviews caught, each with a count.
 3. Ask every decision the request and the settled Decisions leave open, before writing the steps. Ask only when the answer changes what gets built; if every answer leads to the same work, do not ask. Small or easily reversed choices never take a silent default: put them in one batched question that lists each choice with its recommended default, worded so "yes" accepts all and the user can change any one. Then wait for the answers before writing the plan file.
 4. Write the steps. Each step, including a final checks or review step, is a top-level line `- [ ] N. <title>`, unindented so SessionStart can count it, with two indented bullets under it (three with a Watch for):
