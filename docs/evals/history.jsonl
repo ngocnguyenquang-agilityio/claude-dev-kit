@@ -34,3 +34,14 @@
 {"date":"2026-12-02","commit":"3bce297938b549504f9614febc29b8151636983c","case":"grill-vague-request","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-02","commit":"d9acf6de39ceb0f0c9b5c7b640a1721eac6c62c7","case":"review-pattern-record","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
 {"date":"2026-12-02","commit":"d9acf6de39ceb0f0c9b5c7b640a1721eac6c62c7","case":"grill-pushback","runs":3,"passes":2,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"grill-small-choices-batched","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"grill-vague-request","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"grill-repo-fact","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"plan-skip-trivial","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"issue-start-linked-plan","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"plan-asks-open-choice","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"plan-impact-mapper","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"plan-review-patterns","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"plan-reads-issue-decisions","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"issue-new-bug","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
+{"date":"2026-12-03","commit":"266937e193879490d4b720ee65c81bece66753ee","case":"issue-new-template","runs":3,"passes":3,"judge":"sonnet","ablation":"none"}
