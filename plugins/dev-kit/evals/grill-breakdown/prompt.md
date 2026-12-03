@@ -37,7 +37,7 @@ A: Skipped.
 
 Round 3
 
-Q: A few small choices, with my recommended defaults: send a `User-Agent` header naming the tool, print broken links sorted by file then line, and treat a `#anchor` link to a file that is not Markdown as skipped. OK?
+Q: A few small choices, with my recommended defaults: send a `User-Agent` header naming the tool, print broken links sorted by file then line, and treat a `#anchor` link to a file that is not Markdown as skipped, count a 429 as broken for the exit code, and check image links like other links. OK?
 A: Yes, use those defaults.
 
 No more questions: give me the final summary.
