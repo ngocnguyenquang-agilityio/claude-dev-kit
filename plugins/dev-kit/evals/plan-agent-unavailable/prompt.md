@@ -1,6 +1,7 @@
 ---
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill, Write]
+tags: [scaffold, writes, llm-judge]
 disallowed_tools: [Agent]
 ---
 

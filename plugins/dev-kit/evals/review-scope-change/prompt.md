@@ -1,6 +1,7 @@
 ---
 max_turns: 20
 allowed_tools: [Read, Glob, Grep, Skill, Agent, Edit]
+tags: [scaffold, writes, llm-judge]
 ---
 
 `formatPrice(150)` shows `$1.5` instead of `$1.50`. Fix only that. I changed `format.js` and added `format.test.js`. Review it before I commit. Here is `git diff` for `format.js`:

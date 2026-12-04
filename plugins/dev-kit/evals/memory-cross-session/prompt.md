@@ -1,6 +1,7 @@
 ---
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Write, Edit]
+tags: [scaffold, writes, llm-judge]
 ---
 
 Add a `premium` plan at 4900 cents to `fixtures/local.sql`.

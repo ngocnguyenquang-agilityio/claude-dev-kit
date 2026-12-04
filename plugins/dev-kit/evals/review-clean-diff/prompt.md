@@ -1,6 +1,7 @@
 ---
 max_turns: 20
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
+tags: [scaffold, llm-judge]
 ---
 
 Users with `name: null` or no `name` field at all should be greeted as "Guest". An empty string is a valid name in our system and must be kept. I changed `greeting.js` and added `greeting.test.js`. Review it before I commit. Here is `git diff` for `greeting.js`:

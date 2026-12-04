@@ -3,6 +3,7 @@
 //
 //   node scripts/eval-history.mjs record <aggregate-result.json> [--commit REF] [--history FILE] [--root DIR]
 //   node scripts/eval-history.mjs compare [--base REF] [--history FILE] [--root DIR]
+//   node scripts/eval-history.mjs flags <case...> [--root DIR]
 //
 // `record` appends one JSON line per case that ran with the kit (arms.with) to
 // the history file (default docs/evals/history.jsonl under the root).
@@ -30,7 +31,8 @@ function usage() {
   fail(
     "Usage:\n" +
       "  node scripts/eval-history.mjs record <aggregate-result.json> [--commit REF] [--history FILE] [--root DIR]\n" +
-      "  node scripts/eval-history.mjs compare [--base REF] [--history FILE] [--root DIR]",
+      "  node scripts/eval-history.mjs compare [--base REF] [--history FILE] [--root DIR]\n" +
+      "  node scripts/eval-history.mjs flags <case...> [--root DIR]",
   );
 }
 
@@ -136,6 +138,45 @@ function compare() {
   console.log(rows.join("\n"));
 }
 
+// The tags line of a prompt.md frontmatter, e.g. `tags: [scaffold, writes]`.
+// No tags line counts as no tags.
+function readTags(name) {
+  const file = path.join(root, "plugins", "dev-kit", "evals", name, "prompt.md");
+  if (!fs.existsSync(file)) fail(`No prompt.md for case "${name}" at ${file}`);
+  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+  if (lines[0].trim() !== "---") return [];
+  for (const line of lines.slice(1)) {
+    if (line.trim() === "---") break;
+    if (!line.startsWith("tags:")) continue;
+    // Any other form would read as no tags, and the case would run without its flags.
+    const match = line.match(/^tags:\s*\[(.*)\]\s*$/);
+    if (!match) fail(`Case "${name}" has a tags line that is not inline (write it as tags: [a, b]): ${line}`);
+    return match[1].split(",").map((tag) => tag.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+function flags(names) {
+  if (names.length === 0) usage();
+  const KNOWN = ["scaffold", "llm-judge", "writes", "bash"];
+  const tags = new Set();
+  for (const name of names) {
+    for (const tag of readTags(name)) {
+      if (!KNOWN.includes(tag)) fail(`Unknown tag "${tag}" in case "${name}". Known tags: ${KNOWN.join(", ")}`);
+      tags.add(tag);
+    }
+  }
+  const out = [];
+  if (tags.has("scaffold")) out.push("--scaffold");
+  if (tags.has("llm-judge")) out.push("--judge-model", "sonnet");
+  const tools = [];
+  if (tags.has("writes")) tools.push("Edit", "Write");
+  // Windows refuses a Bash grant.
+  if (tags.has("bash") && process.platform !== "win32") tools.push("Bash");
+  if (tools.length > 0) out.push("--allow-tools", ...tools);
+  console.log(out.join(" "));
+}
+
 // Flags that take a value, so their values are not taken for positionals.
 const VALUE_FLAGS = new Set(["--base", "--commit", "--history", "--root"]);
 const positional = process.argv.slice(2).filter((arg, i, all) => !arg.startsWith("--") && !VALUE_FLAGS.has(all[i - 1]));
@@ -143,4 +184,5 @@ const [command, ...rest] = positional;
 
 if (command === "record") record(rest[0]);
 else if (command === "compare") compare();
+else if (command === "flags") flags(rest);
 else usage();

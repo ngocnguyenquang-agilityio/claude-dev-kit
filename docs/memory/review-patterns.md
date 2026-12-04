@@ -10,3 +10,5 @@
 - Plan step boxes left unticked after the step is done: 2 (last seen 2026-12-04)
 - Behaviour change shipped without a changelog line or the matching sibling grader update: 1 (last seen 2026-12-03)
 - A grader pattern that checks only part of what its rule forbids, so a partial leak passes: 1 (last seen 2026-12-03)
+- The same work assigned to both a caller and the agent it spawns, so it runs twice: 1 (last seen 2026-12-04)
+- A parser that reads an unrecognized form as empty instead of failing: 1 (last seen 2026-12-04)

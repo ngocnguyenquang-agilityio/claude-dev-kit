@@ -26,7 +26,7 @@ If a case already grades that behavior, say so and ask whether to fix it instead
 
 Make `plugins/dev-kit/evals/<component>-<behavior>/`, the name starting with the component (`grill-`, `plan-`, `review-`, ...) so the folder prefix finds it later.
 
-- `prompt.md`: frontmatter with `max_turns` and `allowed_tools` (add `Bash` only if the case needs it; it takes effect only when the run passes `--allow-tools Bash`, and the prompt must say a failed `git fetch origin` is expected, since fixtures have no remote), then the user's request. One case is one session and the user cannot answer, so put earlier interview rounds and their answers in the prompt. Name the skill in the prompt ("Use the grill skill on ...") when the case grades output.
+- `prompt.md`: frontmatter with `max_turns`, `allowed_tools` and an inline `tags:` list such as `tags: [scaffold, llm-judge]` (the run flags come from it: `scaffold` when the case has a `fixture.sh`, `writes` when `allowed_tools` has Write or Edit, `bash` when it has Bash, `llm-judge` when a grader has `type: llm`; add `Bash` to `allowed_tools` only if the case needs it, and the prompt must then say a failed `git fetch origin` is expected, since fixtures have no remote), then the user's request. One case is one session and the user cannot answer, so put earlier interview rounds and their answers in the prompt. Name the skill in the prompt ("Use the grill skill on ...") when the case grades output.
 - `graders/`: one file per check. Add a `skill-fired.md` (`type: tool_used`, `tool: Skill`, `input_match: 'dev-kit:<name>'`) only when the skill must fire; a rule followed through a `Read` of `SKILL.md` is still followed, so grade the outcome.
   - A file's final content: `type: regex` with `target: {source: file, path: <workspace path>}`, `pattern: <regex>` and `match: contains` (a lookahead such as `^(?![\s\S]*X)` checks that something is absent). Never a `tool_used` `Edit`: a full-file `Write` is also correct.
   - A step that must not repeat: a `tool_used` `input_match` on the step's action (`Create .src/slugify`), not a bare file name, since prompts name earlier files as a reference.
@@ -36,7 +36,7 @@ Make `plugins/dev-kit/evals/<component>-<behavior>/`, the name starting with the
 
 ## 4. Run it
 
-Spawn the `eval-runner` agent with the case name, 3 runs and the flags the case needs: `--scaffold` when there is a `fixture.sh`, `--allow-tools Edit Write` when the case writes files, `--judge-model sonnet` for `llm` graders. If the session cannot spawn it (an agent file made this session is not loaded), tell the user to run this step from a new session.
+Spawn the `eval-runner` agent with the case name and 3 runs; it builds the flags from the case's tags with `node scripts/eval-history.mjs flags <case>`. If the session cannot spawn it (an agent file made this session is not loaded), tell the user to run this step from a new session.
 
 3 of 3 passes the case. Below that:
 
