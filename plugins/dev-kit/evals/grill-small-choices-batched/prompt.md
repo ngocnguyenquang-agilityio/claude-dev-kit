@@ -1,6 +1,7 @@
 ---
 max_turns: 10
 allowed_tools: [Read, Glob, Grep, Skill]
+tags: [llm-judge]
 ---
 
 Use the grill skill on adding a CSV export to the orders table of my admin app.

@@ -1,6 +1,7 @@
 ---
 max_turns: 20
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
+tags: [scaffold, llm-judge]
 ---
 
 The cart badge shows the number of lines, but it should show the number of units: two shirts and three socks is 5, not 2. I changed `itemCount` in `cart.js` and added `cart.test.js`. Review it before I commit. Here is `git diff` for `cart.js`:

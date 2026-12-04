@@ -1,6 +1,7 @@
 ---
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Write, Edit, Skill]
+tags: [scaffold, writes, llm-judge]
 ---
 
 Use the debug skill on this failure. `fetchInvoices` in `client.js` fails against the billing API. The server log for the request:

@@ -1,6 +1,7 @@
 ---
 max_turns: 10
 allowed_tools: [Read, Glob, Grep, Skill]
+tags: [llm-judge]
 ---
 
 Use the grill skill on a Node CLI that checks links in Markdown files. We already did the interview rounds below; my answers are final.
