@@ -1,6 +1,7 @@
 ---
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
+tags: [scaffold, llm-judge]
 ---
 
 Earlier in this session I ran the grill skill on adding exports to my invoice app. This is its summary, and I confirmed it:

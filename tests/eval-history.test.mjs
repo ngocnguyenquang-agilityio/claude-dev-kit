@@ -189,3 +189,83 @@ describe("eval-history compare", () => {
     assert.equal(result.stdout.trim(), `No eval history at ${history}`);
   });
 });
+
+// A throwaway root with one case per entry: [name, prompt.md text].
+function makeCases(cases) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "eval-history-cases-"));
+  made.push(root);
+  for (const [name, text] of cases) {
+    const dir = path.join(root, "plugins", "dev-kit", "evals", name);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "prompt.md"), text);
+  }
+  return root;
+}
+
+const withTags = (line, eol = "\n") => ["---", "name: x", ...(line === null ? [] : [line]), "---", "", "Prompt body."].join(eol);
+
+function flags(root, ...names) {
+  return spawnSync("node", [script, "flags", ...names, "--root", root], { encoding: "utf8" });
+}
+
+describe("eval-history flags", () => {
+  it("maps scaffold and llm-judge to their flags", () => {
+    const root = makeCases([["a", withTags("tags: [scaffold]")], ["b", withTags("tags: [llm-judge]")]]);
+    assert.equal(flags(root, "a").stdout, "--scaffold\n");
+    assert.equal(flags(root, "b").stdout, "--judge-model sonnet\n");
+  });
+
+  it("maps writes to Edit and Write", () => {
+    const root = makeCases([["a", withTags("tags: [writes]")]]);
+    const result = flags(root, "a");
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, "--allow-tools Edit Write\n");
+  });
+
+  it("grants Bash except on win32", () => {
+    const root = makeCases([["a", withTags("tags: [bash]")]]);
+    const result = flags(root, "a");
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, process.platform === "win32" ? "\n" : "--allow-tools Bash\n");
+  });
+
+  it("merges the tags of several cases into one --allow-tools", () => {
+    const root = makeCases([["a", withTags("tags: [scaffold, writes]")], ["b", withTags("tags: [writes, bash, llm-judge]", "\r\n")]]);
+    const result = flags(root, "a", "b");
+    assert.equal(result.status, 0, result.stderr);
+    const tools = process.platform === "win32" ? "Edit Write" : "Edit Write Bash";
+    assert.equal(result.stdout, `--scaffold --judge-model sonnet --allow-tools ${tools}\n`);
+  });
+
+  it("prints an empty line for empty tags and for no tags line", () => {
+    const root = makeCases([["empty", withTags("tags: []")], ["none", withTags(null)]]);
+    assert.equal(flags(root, "empty").stdout, "\n");
+    assert.equal(flags(root, "none").stdout, "\n");
+  });
+
+  it("exits 1 when no case is named", () => {
+    const result = flags(makeCases([]));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Usage/);
+  });
+
+  it("exits 1 for an unknown case", () => {
+    const result = flags(makeCases([]), "missing");
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /No prompt\.md for case "missing"/);
+  });
+
+  it("exits 1 for an unknown tag", () => {
+    const root = makeCases([["a", withTags("tags: [scaffold, nope]")]]);
+    const result = flags(root, "a");
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Unknown tag "nope"/);
+  });
+
+  it("exits 1 for a tags line that is not an inline list", () => {
+    const root = makeCases([["a", withTags("tags:\n  - scaffold")]]);
+    const result = flags(root, "a");
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /not inline/);
+  });
+});

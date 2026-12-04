@@ -11,14 +11,14 @@ You run the skill evals of this repo and report what they show. The session that
 
 Your prompt gives either:
 
-- the case names or a `--case` glob, the number of runs (default 3) and any extra flags (`--scaffold`, `--allow-tools ...`, `--judge-model ...`), or
+- the case names or a `--case` glob, the number of runs (default 3) and any extra flags, or
 - the path of an existing `aggregate-result.json` to record only. Then skip the run and the failure check, and go straight to the record step. The caller vouches that the report ran on the content now at HEAD.
 
-Read `docs/memory/skill-evals.md` first: it lists which cases need `--scaffold` or `--allow-tools Bash` and how to read a failure. Check flag names with `claude plugin eval --help` before you use one.
+Read `docs/memory/skill-evals.md` first: it says how to read a failure. Build the run flags with `node scripts/eval-history.mjs flags <cases>`, which reads each case's `tags:`. For a `--case` glob, expand it to case folder names under `plugins/dev-kit/evals/` first. Check flag names with `claude plugin eval --help` before you use one.
 
 ## Work
 
-- Run `claude plugin eval plugins/dev-kit --ablation none --keep-temp --runs N --case <glob>` plus the given flags. Runs take longer than a foreground command may last: run it in the background and wait for it to finish. Do not rerun it to get a better result.
+- Run `claude plugin eval plugins/dev-kit --ablation none --keep-temp --runs N --case <glob>` plus the flags from `flags` and any extra flags the prompt gives. Runs take longer than a foreground command may last: run it in the background and wait for it to finish. Do not rerun it to get a better result.
 - Take the `aggregate-result.json` path from the command's output (it is under `plugins/dev-kit/evals/results/<timestamp>/`).
 - For each failed run, read the grader votes from its entry in `aggregate-result.json` and the reply from the `tracePath` in that same entry: the last `result` line of that `out/trace.jsonl`. Each run has its own kept folder, so never guess one by date. Read only `out/`; never run git inside the kept folder.
 - Classify each failure with the evidence (the vote and a short quote from the reply):

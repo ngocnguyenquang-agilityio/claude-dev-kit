@@ -1,6 +1,7 @@
 ---
 max_turns: 20
 allowed_tools: [Read, Glob, Grep, Skill, Agent, Write, Edit, Bash]
+tags: [scaffold, writes, bash]
 ---
 
 Finish issue 21 with the issue skill's finish mode. The work is done and sits uncommitted in the working tree on the branch `feat/slug-limit`, which is already checked out. The issue file is `docs/issues/21-slug-limit.md`. This fixture has no `origin` remote and no `gh`, so skip the `git push` and `gh` steps and carry on with the rest.
