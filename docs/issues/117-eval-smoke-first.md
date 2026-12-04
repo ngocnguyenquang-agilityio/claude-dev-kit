@@ -12,9 +12,11 @@ Run a case once, and run the full 3 only after that single run passes, so a case
 
 ## Tasks
 
-- [ ] `.claude/agents/eval-runner.md`: accept a smoke mode (1 run), and add `--max-cost-usd 3` to every call.
-- [ ] `.claude/skills/eval/SKILL.md` step 4: smoke run first, 3 runs only after it passes.
-- [ ] `.claude/rules/evals.md` step 2: the same order at `issue finish`.
+Plan: [docs/plans/2026-12-04-eval-smoke-first.md](../plans/2026-12-04-eval-smoke-first.md)
+
+- [x] `.claude/agents/eval-runner.md`: accept a smoke mode (1 run), and add `--max-cost-usd 3` to every call.
+- [x] `.claude/skills/eval/SKILL.md` step 4: smoke run first, 3 runs only after it passes.
+- [x] `.claude/rules/evals.md` step 2: the same order at `issue finish`.
 
 ## Acceptance criteria
 

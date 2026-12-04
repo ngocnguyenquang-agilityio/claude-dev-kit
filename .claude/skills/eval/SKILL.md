@@ -36,9 +36,9 @@ Make `plugins/dev-kit/evals/<component>-<behavior>/`, the name starting with the
 
 ## 4. Run it
 
-Spawn the `eval-runner` agent with the case name and 3 runs; it builds the flags from the case's tags with `node scripts/eval-history.mjs flags <case>`. If the session cannot spawn it (an agent file made this session is not loaded), tell the user to run this step from a new session.
+Spawn the `eval-runner` agent with the case name and 1 run first (smoke mode: its prompt says "smoke run, 1 run"); it builds the flags from the case's tags with `node scripts/eval-history.mjs flags <case>`. Only when the smoke run passes, spawn it again with 3 runs. If the session cannot spawn it (an agent file made this session is not loaded), tell the user to run this step from a new session.
 
-3 of 3 passes the case. Below that:
+3 of 3 passes the case. Below that, or when the smoke run fails, diagnose with this list. After a fix, run again as 1 run first:
 
 - Grader miss or judge miss: fix the case, then run again.
 - Skill miss: the skill is wrong, not the case. Say what the reply broke and ask the user before changing the skill.

@@ -16,6 +16,6 @@ Run the affected cases after the checks and before the review, so the reviewer s
    - A changed skill `plugins/dev-kit/skills/<name>/` maps to the cases named `<name>-*`.
    - A changed agent or hook maps to the cases whose `prompt.md`, `graders/` or `fixture.sh` mention its file name or its name. When none do, ask the user which cases cover it.
    - A case added or edited on the branch runs too.
-2. Spawn the `eval-runner` agent with those cases and 3 runs; it builds the flags from the cases' tags. Do not run the full suite: it runs in the weekly CI.
-3. A case passes at 3 of 3 runs. A lower score is diagnosed (skill, grader or judge miss) and run again once fixed, never reported as passed.
+2. Spawn the `eval-runner` agent with those cases as a smoke run, 1 run. Then spawn it again with 3 runs for the cases whose smoke run passed. It builds the flags from the cases' tags. Do not run the full suite: it runs in the weekly CI.
+3. A case passes at 3 of 3 runs. A failed smoke run or a lower score is diagnosed (skill, grader or judge miss) and run again as 1 run first once fixed, never reported as passed.
 4. Report each case's score in the finish report. If the agent skipped `record` because the tree is dirty, print its `record` command next to the commit commands.
