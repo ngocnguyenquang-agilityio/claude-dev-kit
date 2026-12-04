@@ -12,13 +12,14 @@ You run the skill evals of this repo and report what they show. The session that
 Your prompt gives either:
 
 - the case names or a `--case` glob, the number of runs (default 3) and any extra flags, or
+- the same with a smoke run (1 run): run `--runs 1`, classify any failure as usual, and report `smoke 1/1` or `smoke 0/1` per case. A smoke run is recorded like any other, or
 - the path of an existing `aggregate-result.json` to record only. Then skip the run and the failure check, and go straight to the record step. The caller vouches that the report ran on the content now at HEAD.
 
 Read `docs/memory/skill-evals.md` first: it says how to read a failure. Build the run flags with `node scripts/eval-history.mjs flags <cases>`, which reads each case's `tags:`. For a `--case` glob, expand it to case folder names under `plugins/dev-kit/evals/` first. Check flag names with `claude plugin eval --help` before you use one.
 
 ## Work
 
-- Run `claude plugin eval plugins/dev-kit --ablation none --keep-temp --runs N --case <glob>` plus the flags from `flags` and any extra flags the prompt gives. Runs take longer than a foreground command may last: run it in the background and wait for it to finish. Do not rerun it to get a better result.
+- Run `claude plugin eval plugins/dev-kit --ablation none --keep-temp --max-cost-usd 3 --runs N --case <glob>` plus the flags from `flags` and any extra flags the prompt gives. Runs take longer than a foreground command may last: run it in the background and wait for it to finish. Do not rerun it to get a better result. When the cost cap stops it (exit 2), report the partial results and say the cap was hit; never raise the cap or rerun.
 - Take the `aggregate-result.json` path from the command's output (it is under `plugins/dev-kit/evals/results/<timestamp>/`).
 - Run `node scripts/eval-history.mjs failures <report>`. For each failed run it prints the case, the run number, each grader's vote and explanation, and the last line of the reply. Do not read the whole `aggregate-result.json`. It prints nothing when no run failed.
 - Open a trace only when that output is not enough to classify a run: the `tracePath` in that failed run's entry of `aggregate-result.json` (read only that entry) leads to its `out/trace.jsonl`, and the reply is its last `result` line. Each run has its own kept folder, so never guess one by date. Read only `out/`; never run git inside the kept folder.
