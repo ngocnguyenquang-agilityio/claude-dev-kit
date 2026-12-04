@@ -11,8 +11,8 @@
 
 ## Tasks
 
-- [ ] Add the `failures` subcommand to `scripts/eval-history.mjs` and unit-test it in `tests/eval-history.test.mjs` with a fixture report and trace.
-- [ ] `.claude/agents/eval-runner.md`: classify failures from the subcommand's output, and open a trace only when that output is not enough.
+- [x] Add the `failures` subcommand to `scripts/eval-history.mjs` and unit-test it in `tests/eval-history.test.mjs` with a fixture report and trace.
+- [x] `.claude/agents/eval-runner.md`: classify failures from the subcommand's output, and open a trace only when that output is not enough.
 
 ## Acceptance criteria
 

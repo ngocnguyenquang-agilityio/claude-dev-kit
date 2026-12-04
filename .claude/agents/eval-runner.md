@@ -20,7 +20,8 @@ Read `docs/memory/skill-evals.md` first: it says how to read a failure. Build th
 
 - Run `claude plugin eval plugins/dev-kit --ablation none --keep-temp --runs N --case <glob>` plus the flags from `flags` and any extra flags the prompt gives. Runs take longer than a foreground command may last: run it in the background and wait for it to finish. Do not rerun it to get a better result.
 - Take the `aggregate-result.json` path from the command's output (it is under `plugins/dev-kit/evals/results/<timestamp>/`).
-- For each failed run, read the grader votes from its entry in `aggregate-result.json` and the reply from the `tracePath` in that same entry: the last `result` line of that `out/trace.jsonl`. Each run has its own kept folder, so never guess one by date. Read only `out/`; never run git inside the kept folder.
+- Run `node scripts/eval-history.mjs failures <report>`. For each failed run it prints the case, the run number, each grader's vote and explanation, and the last line of the reply. Do not read the whole `aggregate-result.json`. It prints nothing when no run failed.
+- Open a trace only when that output is not enough to classify a run: the `tracePath` in that failed run's entry of `aggregate-result.json` (read only that entry) leads to its `out/trace.jsonl`, and the reply is its last `result` line. Each run has its own kept folder, so never guess one by date. Read only `out/`; never run git inside the kept folder.
 - Classify each failure with the evidence (the vote and a short quote from the reply):
   - skill miss: the reply breaks what the skill says.
   - grader miss: the reply is right, but the grader is too strict or tied to a tool (for example a `tool_used` grader failing a correct run that used another tool).

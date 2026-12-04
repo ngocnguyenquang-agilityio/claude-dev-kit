@@ -130,6 +130,71 @@ describe("eval-history record", () => {
   });
 });
 
+function writeTrace(reply) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-history-trace-"));
+  made.push(dir);
+  const file = path.join(dir, "trace.jsonl");
+  const lines = [{ type: "assistant" }, { type: "result", subtype: "success", result: reply }, { type: "system" }];
+  fs.writeFileSync(file, lines.map((line) => JSON.stringify(line)).join("\n") + "\n");
+  return file;
+}
+
+function failures(report, ...extra) {
+  return spawnSync("node", [script, "failures", report, ...extra], { encoding: "utf8" });
+}
+
+describe("eval-history failures", () => {
+  it("prints nothing and exits 0 when no run failed", () => {
+    const result = failures(writeReport({ cases: [{ name: "clean", arms: { with: [run(true), run(true)] } }] }));
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, "");
+  });
+
+  it("prints case, run number, grader votes and the last line of the reply for a failed run", () => {
+    const tracePath = writeTrace("First line.\n\nLast line of the reply.\n");
+    const failed = {
+      score: 0,
+      passed: false,
+      tracePath,
+      graders: [
+        { name: "criteria", passed: false, explanation: "judge votes: PASS FAIL FAIL" },
+        { name: "skill-fired", passed: true, explanation: "Skill called 1x" },
+      ],
+    };
+    const report = writeReport({ cases: [{ name: "demo", arms: { with: [run(true), failed] } }] });
+    const result = failures(report);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.trim().split("\n"), [
+      "demo run 2",
+      "  FAIL criteria: judge votes: PASS FAIL FAIL",
+      "  PASS skill-fired: Skill called 1x",
+      "  reply: Last line of the reply.",
+    ]);
+  });
+
+  it("says the reply is unavailable when the trace cannot be read", () => {
+    const failed = { passed: false, tracePath: "/nonexistent/trace.jsonl", graders: [] };
+    const report = writeReport({ cases: [{ name: "demo", arms: { with: [failed] } }] });
+    const result = failures(report);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /reply: unavailable/);
+  });
+
+  it("caps the output at 40 lines", () => {
+    const graders = Array.from({ length: 60 }, (_, i) => ({ name: `g${i}`, passed: false, explanation: "no" }));
+    const report = writeReport({ cases: [{ name: "demo", arms: { with: [{ passed: false, graders }] } }] });
+    const lines = failures(report).stdout.trim().split("\n");
+    assert.equal(lines.length, 41);
+    assert.match(lines[40], /more lines/);
+  });
+
+  it("exits 1 when the report is missing", () => {
+    const result = failures("/nonexistent/report.json");
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Cannot read report/);
+  });
+});
+
 // Two commits A then B; `entries` are [commit, case, passes, runs] history lines.
 function makeHistory(entries) {
   const root = makeRepo();
