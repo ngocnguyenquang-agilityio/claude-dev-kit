@@ -3,7 +3,10 @@
 //
 //   node scripts/eval-history.mjs record <aggregate-result.json> [--commit REF] [--history FILE] [--root DIR]
 //   node scripts/eval-history.mjs compare [--base REF] [--history FILE] [--root DIR]
+//   node scripts/eval-history.mjs failures <aggregate-result.json>
 //
+// `failures` prints, for each failed run, the grader votes and the last line of
+// the reply, capped at 40 lines. A report with no failed run prints nothing.
 // `record` appends one JSON line per case that ran with the kit (arms.with) to
 // the history file (default docs/evals/history.jsonl under the root).
 // `compare` prints each case's pass rate at the base ref (default main), in the
@@ -30,7 +33,8 @@ function usage() {
   fail(
     "Usage:\n" +
       "  node scripts/eval-history.mjs record <aggregate-result.json> [--commit REF] [--history FILE] [--root DIR]\n" +
-      "  node scripts/eval-history.mjs compare [--base REF] [--history FILE] [--root DIR]",
+      "  node scripts/eval-history.mjs compare [--base REF] [--history FILE] [--root DIR]\n" +
+      "  node scripts/eval-history.mjs failures <aggregate-result.json>",
   );
 }
 
@@ -52,7 +56,7 @@ function requireCleanTree() {
   if (git.stdout.trim()) fail(`Uncommitted changes in ${root}. Commit the change the eval ran on, then record, or pass --commit REF.`);
 }
 
-function record(reportPath) {
+function readReport(reportPath) {
   if (!reportPath) usage();
   let report;
   try {
@@ -61,6 +65,11 @@ function record(reportPath) {
     fail(`Cannot read report ${reportPath}: ${error.message}`);
   }
   if (!report || !Array.isArray(report.cases)) fail(`Report ${reportPath} has no cases`);
+  return report;
+}
+
+function record(reportPath) {
+  const report = readReport(reportPath);
 
   const commitRef = option("--commit");
   if (!commitRef) requireCleanTree();
@@ -87,6 +96,43 @@ function record(reportPath) {
   fs.mkdirSync(path.dirname(historyFile), { recursive: true });
   fs.appendFileSync(historyFile, lines.join(""));
   console.log(`Recorded ${lines.length} cases to ${historyFile}`);
+}
+
+const FAILURE_LINE_CAP = 40;
+const REPLY_CHAR_CAP = 300;
+
+// The reply is the text of the trace's last `result` line; the last non-empty
+// line of it is what the runner needs to classify a failure.
+function lastReplyLine(tracePath) {
+  try {
+    const entries = fs.readFileSync(tracePath, "utf8").split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+    const reply = entries.findLast((entry) => entry.type === "result")?.result;
+    const last = String(reply ?? "").split(/\r?\n/).findLast((line) => line.trim());
+    return last ? last.trim().slice(0, REPLY_CHAR_CAP) : "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}
+
+function failures(reportPath) {
+  const report = readReport(reportPath);
+  const lines = [];
+  for (const entry of report.cases) {
+    (entry.arms?.with ?? []).forEach((run, index) => {
+      if (run.passed === true) return;
+      lines.push(`${entry.name} run ${index + 1}`);
+      for (const grader of run.graders ?? []) {
+        lines.push(`  ${grader.passed ? "PASS" : "FAIL"} ${grader.name}: ${grader.explanation ?? ""}`.trimEnd());
+      }
+      lines.push(`  reply: ${run.tracePath ? lastReplyLine(run.tracePath) : "unavailable"}`);
+    });
+  }
+  if (lines.length > FAILURE_LINE_CAP) {
+    const hidden = lines.length - FAILURE_LINE_CAP;
+    lines.length = FAILURE_LINE_CAP;
+    lines.push(`... ${hidden} more lines`);
+  }
+  if (lines.length) console.log(lines.join("\n"));
 }
 
 const cell = (passes, runs) => `${passes}/${runs} (${Math.round((passes / runs) * 100)}%)`;
@@ -142,5 +188,6 @@ const positional = process.argv.slice(2).filter((arg, i, all) => !arg.startsWith
 const [command, ...rest] = positional;
 
 if (command === "record") record(rest[0]);
+else if (command === "failures") failures(rest[0]);
 else if (command === "compare") compare();
 else usage();
