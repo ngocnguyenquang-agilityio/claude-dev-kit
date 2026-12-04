@@ -24,15 +24,19 @@ If a case already grades that behavior, say so and ask whether to fix it instead
 
 ## 3. Write the case
 
-Make `plugins/dev-kit/evals/<component>-<behavior>/`, the name starting with the component (`grill-`, `plan-`, `review-`, ...) so the folder prefix finds it later.
+Scaffold the case first, with the name starting with the component (`grill-`, `plan-`, `review-`, ...) so the folder prefix finds it later:
 
-- `prompt.md`: frontmatter with `max_turns`, `allowed_tools` and an inline `tags:` list such as `tags: [scaffold, llm-judge]` (the run flags come from it: `scaffold` when the case has a `fixture.sh`, `writes` when `allowed_tools` has Write or Edit, `bash` when it has Bash, `llm-judge` when a grader has `type: llm`; add `Bash` to `allowed_tools` only if the case needs it, and the prompt must then say a failed `git fetch origin` is expected, since fixtures have no remote), then the user's request. One case is one session and the user cannot answer, so put earlier interview rounds and their answers in the prompt. Name the skill in the prompt ("Use the grill skill on ...") when the case grades output.
-- `graders/`: one file per check. Add a `skill-fired.md` (`type: tool_used`, `tool: Skill`, `input_match: 'dev-kit:<name>'`) only when the skill must fire; a rule followed through a `Read` of `SKILL.md` is still followed, so grade the outcome.
+`node scripts/new-eval.mjs <component>-<behavior> --preset <read|write|agent|bash> [--fixture]`
+
+Pick the preset from the tools the case needs: `read`, `write` adds Write and Edit, `agent` adds Agent, `bash` adds Bash. Add `--fixture` when the case needs files. The script writes `plugins/dev-kit/evals/<name>/` with `prompt.md` (frontmatter and tags), `graders/skill-fired.md` and, with `--fixture`, `case.yaml` and a `fixture.sh` stub. Then write only the parts below.
+
+- `prompt.md`: replace the prompt text with the user's request. One case is one session and the user cannot answer, so put earlier interview rounds and their answers in the prompt. Name the skill in the prompt ("Use the grill skill on ...") when the case grades output. With the `bash` preset the prompt must say a failed `git fetch origin` is expected, since fixtures have no remote. The run flags come from the tags: `scaffold` when the case has a `fixture.sh`, `writes` when `allowed_tools` has Write or Edit, `bash` when it has Bash, `llm-judge` when a grader has `type: llm`. The script sets the first three; add `llm-judge` to `tags` by hand.
+- `graders/`: one file per check. Delete `graders/skill-fired.md` when the skill need not fire; a rule followed through a `Read` of `SKILL.md` is still followed, so grade the outcome.
   - A file's final content: `type: regex` with `target: {source: file, path: <workspace path>}`, `pattern: <regex>` and `match: contains` (a lookahead such as `^(?![\s\S]*X)` checks that something is absent). Never a `tool_used` `Edit`: a full-file `Write` is also correct.
   - A step that must not repeat: a `tool_used` `input_match` on the step's action (`Create .src/slugify`), not a bare file name, since prompts name earlier files as a reference.
   - A subagent's tool calls count toward `tool_used`, so "the main session must not edit X" fails runs that delegate.
   - A reply: `type: llm` with PASS and FAIL lines that name what the prompt settled, so a correct reply is not failed for it.
-- `case.yaml` and `fixture.sh`, only when the case needs files: `case.yaml` holds `schema_version: "1.1"`, `name` and `context.scaffold_script: fixture.sh`; copy `grill-vague-request/`. In the fixture use plain `node --test`, not `node --test tests/`.
+- `fixture.sh`, only with `--fixture`: fill the stub with the files the case needs; `grill-vague-request/` is an example.
 
 ## 4. Run it
 

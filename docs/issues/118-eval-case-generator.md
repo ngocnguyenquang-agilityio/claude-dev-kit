@@ -15,11 +15,13 @@
 - The script writes `prompt.md` with its frontmatter, `graders/skill-fired.md`, the case's tags and, with `--fixture`, a `case.yaml` and a `fixture.sh` stub that uses plain `node --test`.
 - The 30 existing `skill-fired.md` copies stay as they are.
 
+Plan: `docs/plans/2026-12-04-eval-case-generator.md`.
+
 ## Tasks
 
-- [ ] Add `scripts/new-eval.mjs`. It refuses a name that does not start with a known component, or a folder that already exists.
-- [ ] Unit-test it in `tests/new-eval.test.mjs` against a temp folder.
-- [ ] `.claude/skills/eval/SKILL.md` step 3: call the script first, then write only the prompt and the behavior's graders.
+- [x] Add `scripts/new-eval.mjs`. It refuses a name that does not start with a known component, or a folder that already exists.
+- [x] Unit-test it in `tests/new-eval.test.mjs` against a temp folder.
+- [x] `.claude/skills/eval/SKILL.md` step 3: call the script first, then write only the prompt and the behavior's graders.
 
 ## Acceptance criteria
 
