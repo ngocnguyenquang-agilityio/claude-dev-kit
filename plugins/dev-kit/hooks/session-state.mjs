@@ -1,16 +1,18 @@
 // SessionEnd and PreCompact: write the mechanical part of the handoff note
 // (HEAD, dirty files, commits since the base) to .claude/wip/<branch>.md, so
-// the next session always has State. A note written by /dev-kit:handoff keeps
-// every line; only one `Auto:` line below its State line is added or replaced.
+// the next session always has State. It skips when a tracked note
+// .claude/handoff/<branch>.md exists: that is the real note. A note written by
+// /dev-kit:handoff keeps every line; only one `Auto:` line below its State line
+// is added or replaced.
 // Names and subjects only, never file contents or diffs. It prints nothing and
 // always exits 0: a session must never be held up by its own bookkeeping.
 import fs from "node:fs";
 import path from "node:path";
-import { AUTO_NEXT, SECRET_CONTENT, baseRef, detectBaseBranch, isHookMade, issuesFromCommits, loadConfig, projectDir, readStdinJson, recordUsage, run, wipNoteName } from "./lib.mjs";
+import { AUTO_NEXT, SECRET_CONTENT, baseRef, detectBaseBranch, isHookMade, issuesFromCommits, loadConfig, projectDir, handoffNoteName, readStdinJson, recordUsage, run, wipNoteName } from "./lib.mjs";
 
 const MAX_LISTED = 10;
 const MAX_SUBJECT = 100;
-const NOTE_DIRECTORY = ".claude/wip/";
+const NOTE_DIRECTORIES = [".claude/wip/", ".claude/handoff/"];
 
 // Text that looks like a token, key or password never reaches the note.
 function redact(text) {
@@ -33,8 +35,8 @@ function dirtyFiles() {
     if (/[RC]/.test(entry.slice(0, 2))) i++;
     // A name with a line break must not add lines to the note.
     const file = entry.slice(3).replace(/[\r\n]/g, " ");
-    // The note itself is not work in progress.
-    if (!file.startsWith(NOTE_DIRECTORY)) files.push(file);
+    // The notes themselves are not work in progress.
+    if (!NOTE_DIRECTORIES.some((directory) => file.startsWith(directory))) files.push(file);
   }
   return files;
 }
@@ -102,6 +104,8 @@ try {
   if (!branch || !sha.ok) process.exit(0);
   const baseBranch = detectBaseBranch(config);
   if (branch === baseBranch) process.exit(0);
+  // A tracked handoff note is the real note, so the hook writes nothing.
+  if (fs.existsSync(path.join(projectDir, handoffNoteName(branch)))) process.exit(0);
 
   const base = baseRef(baseBranch);
   const commits = base ? run(["git", "log", "--format=%s", `${base}..HEAD`]).output.split("\n").filter(Boolean) : [];

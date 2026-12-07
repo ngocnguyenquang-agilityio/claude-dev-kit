@@ -240,6 +240,11 @@ export function wipNoteName(branch) {
   return `.claude/wip/${branch}.md`;
 }
 
+// The tracked handoff note for a branch; its slashes stay as folders so `feat/a-b` and `feat-a/b` differ.
+export function handoffNoteName(branch) {
+  return `.claude/handoff/${branch}.md`;
+}
+
 // The Next line session-state.mjs writes in a note it made itself.
 export const AUTO_NEXT = "- run /dev-kit:handoff for a full note";
 

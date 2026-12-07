@@ -4,7 +4,7 @@
 // in .claude/kit.json; the rules and the memory index always print.
 import fs from "node:fs";
 import path from "node:path";
-import { baseRef, detectBaseBranch, isHookMade, issuesFromCommits, loadConfig, oldNodeWarning, projectDir, recordUsage, run, scriptCommand, wipNoteName } from "./lib.mjs";
+import { baseRef, detectBaseBranch, handoffNoteName, isHookMade, issuesFromCommits, loadConfig, oldNodeWarning, projectDir, recordUsage, run, scriptCommand, wipNoteName } from "./lib.mjs";
 
 const config = loadConfig();
 const sections = [fs.readFileSync(new URL("../rules/working-rules.md", import.meta.url), "utf8").trim()];
@@ -28,9 +28,10 @@ if (config.sessionStart.context) {
   if (config.issuesDir) lines.push(`- Issue specs: ${config.issuesDir}/`);
   lines.push(...planLines(branch, baseBranch));
 
-  const noteName = branch && wipNoteName(branch);
+  // The tracked note wins; the untracked wip note is the fallback.
+  const noteName = branch && [handoffNoteName(branch), wipNoteName(branch)].find((name) => fs.existsSync(path.join(projectDir, name)));
   const note = noteName && path.join(projectDir, noteName);
-  if (note && fs.existsSync(note)) {
+  if (note) {
     const base = branch !== baseBranch && baseRef(baseBranch);
     if (base && isMergedInto(base)) {
       lines.push("", `Handoff note ${noteName} is for a branch already merged into ${base}, so it was not loaded. The user can delete it.`);
@@ -106,7 +107,17 @@ function staleWarning(sha) {
   if (!sha || !run(["git", "merge-base", "--is-ancestor", sha, "HEAD"]).ok) {
     return `This note's HEAD sha is missing or not in this branch's history (rebased, amended or reset?). ${check}`;
   }
-  const count = Number(run(["git", "rev-list", "--count", `${sha}..HEAD`]).stdout.trim());
+  // Commits that touch only the tracked note are the note's own: committing it
+  // would otherwise always trigger this warning. A pathspec cannot do this, it
+  // also drops commits that touch no file at all.
+  const log = run(["git", "-c", "core.quotepath=off", "log", "--format=%x01", "--name-only", `${sha}..HEAD`]).stdout;
+  const count = log
+    .split("\x01")
+    .slice(1)
+    .filter((entry) => {
+      const files = entry.split("\n").filter(Boolean);
+      return !files.length || files.some((file) => !file.startsWith(".claude/handoff/"));
+    }).length;
   return count ? `Note written at \`${sha}\`; ${count} commit${count === 1 ? "" : "s"} since. ${check}` : null;
 }
 
