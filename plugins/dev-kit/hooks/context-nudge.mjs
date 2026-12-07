@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isHookMade, loadConfig, projectDir, readStdinJson, recordUsage, run, wipNoteName } from "./lib.mjs";
+import { isHookMade, loadConfig, projectDir, readStdinJson, recordUsage, run, handoffNoteName } from "./lib.mjs";
 
 // Context size is everything the last reply read: fresh input plus the cache.
 // Looked for from the end of the transcript, which is one JSON object per line.
@@ -48,7 +48,7 @@ try {
   if (tokens === null || tokens < config.contextWarnTokens) process.exit(0);
 
   const branch = run(["git", "branch", "--show-current"]).output;
-  const note = branch && wipNoteName(branch);
+  const note = branch && handoffNoteName(branch);
   // A note written during this session already holds what the next one needs.
   // A hook-made note holds only the State, so it does not count.
   const started = firstTimestamp(lines);

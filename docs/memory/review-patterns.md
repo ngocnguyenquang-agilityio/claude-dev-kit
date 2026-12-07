@@ -13,3 +13,7 @@
 - The same work assigned to both a caller and the agent it spawns, so it runs twice: 1 (last seen 2026-12-04)
 - A parser that reads an unrecognized form as empty instead of failing: 1 (last seen 2026-12-04)
 - A derived label set by one case only, though other cases grant the same thing, so the runner drops a permission: 1 (last seen 2026-12-04)
+- Doc line that describes behaviour the code does not have, or no longer has after the change: 1 (last seen 2026-12-07)
+- A printed command that fails in an ordinary state of the repo, such as removing a file that was never committed: 1 (last seen 2026-12-07)
+- A warning that fires after the workflow's own expected step, so it becomes noise: 1 (last seen 2026-12-07)
+- A code branch added for a stated reason, with no test that fails when the branch is removed: 1 (last seen 2026-12-07)

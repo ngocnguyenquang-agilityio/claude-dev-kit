@@ -138,10 +138,11 @@ describe("kit-config", () => {
   });
 
   it("splits a <type>/<slug> branch and knows no issue before the first commit", () => {
-    const { branch, wipNote } = JSON.parse(runHook("kit-config.mjs", branchWithCommits("fix/login-crash", [])).out);
+    const { branch, wipNote, handoffNote } = JSON.parse(runHook("kit-config.mjs", branchWithCommits("fix/login-crash", [])).out);
 
     assert.deepEqual(branch, { name: "fix/login-crash", type: "fix", slug: "login-crash", issue: null, issues: [] });
     assert.equal(wipNote, ".claude/wip/fix/login-crash.md");
+    assert.equal(handoffNote, ".claude/handoff/fix/login-crash.md");
   });
 
   it("gives branches that differ only in / and - different note paths", () => {
@@ -1033,6 +1034,43 @@ describe("session-start", () => {
     assert.match(runHook("session-start.mjs", project).out, /wire the filter/);
   });
 
+  it("includes this branch's tracked handoff note", () => {
+    const project = makeProject(
+      { "package.json": {}, ".claude/handoff/feat/3-search.md": "# Handoff: feat/3-search\n\n## Next\n\n- wire the tracked filter" },
+      { git: true },
+    );
+    spawnSync("git", ["checkout", "-q", "-b", "feat/3-search"], { cwd: project });
+
+    assert.match(runHook("session-start.mjs", project).out, /wire the tracked filter/);
+  });
+
+  it("prefers the tracked handoff note over a wip note on the same branch", () => {
+    const project = makeProject(
+      {
+        "package.json": {},
+        ".claude/handoff/feat/3-search.md": "# Handoff\n\n## Next\n\n- tracked step",
+        ".claude/wip/feat/3-search.md": "# WIP\n\n## Next\n\n- wip step",
+      },
+      { git: true },
+    );
+    spawnSync("git", ["checkout", "-q", "-b", "feat/3-search"], { cwd: project });
+
+    const { out } = runHook("session-start.mjs", project);
+
+    assert.match(out, /tracked step/);
+    assert.doesNotMatch(out, /wip step/);
+  });
+
+  it("loads the wip note when no tracked handoff note exists", () => {
+    const project = makeProject(
+      { "package.json": {}, ".claude/wip/feat/3-search.md": "# WIP\n\n## Next\n\n- wip only step" },
+      { git: true },
+    );
+    spawnSync("git", ["checkout", "-q", "-b", "feat/3-search"], { cwd: project });
+
+    assert.match(runHook("session-start.mjs", project).out, /wip only step/);
+  });
+
   describe("plan in progress", () => {
     const git = (project, ...args) => spawnSync("git", args, { cwd: project, encoding: "utf8" }).stdout.trim();
     const plan = (...marks) => `# Plan\n\n## Steps\n\n${marks.map((m, i) => `- [${m}] ${i + 1}. Step\n  - [ ] nested`).join("\n\n")}\n`;
@@ -1154,6 +1192,75 @@ describe("session-start", () => {
       assert.match(out, /2 commits since/);
       assert.match(out, STALE);
       assert.match(out, /wire the filter/);
+    });
+
+    describe("commits that touch only the tracked note", () => {
+      const commitFile = (project, file, message, content = `${message}\n`) => {
+        fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
+        fs.writeFileSync(path.join(project, file), content);
+        git(project, "add", file);
+        git(project, "commit", "-q", "-m", message);
+      };
+      const NOTE = ".claude/handoff/feat/search.md";
+      // The tracked note wins over the wip note, so it carries the sha too.
+      const commitNote = (project, sha) => commitFile(project, NOTE, "chore(#3): handoff note", `## Next\n\n- wire the filter\n\n## State\n\nHEAD ${sha}\n`);
+
+      it("does not warn after a commit that only adds the note", () => {
+        const project = branchWithCommits("feat/search", ["feat(#3): add search"]);
+        commitNote(project, git(project, "rev-parse", "--short", "HEAD"));
+
+        const { out } = runHook("session-start.mjs", project);
+
+        assert.doesNotMatch(out, /commits? since/);
+        assert.doesNotMatch(out, STALE);
+      });
+
+      it("still warns for a commit that touches another file", () => {
+        const project = branchWithCommits("feat/search", ["feat(#3): add search"]);
+        noteAtHead(project);
+        commitFile(project, "src/search.js", "feat(#3): more");
+
+        assert.match(runHook("session-start.mjs", project).out, /1 commit since/);
+      });
+
+      it("counts a code commit but not the note commit before it", () => {
+        const project = branchWithCommits("feat/search", ["feat(#3): add search"]);
+        commitNote(project, git(project, "rev-parse", "--short", "HEAD"));
+        commitFile(project, "src/search.js", "feat(#3): more");
+
+        assert.match(runHook("session-start.mjs", project).out, /1 commit since/);
+      });
+
+      it("counts an empty commit made after the note commit", () => {
+        const project = branchWithCommits("feat/search", ["feat(#3): add search"]);
+        commitNote(project, git(project, "rev-parse", "--short", "HEAD"));
+        git(project, "commit", "-q", "--allow-empty", "-m", "feat(#3): more");
+
+        assert.match(runHook("session-start.mjs", project).out, /1 commit since/);
+      });
+
+      it("counts a commit that changes both the note and a code file", () => {
+        const project = branchWithCommits("feat/search", ["feat(#3): add search"]);
+        const sha = git(project, "rev-parse", "--short", "HEAD");
+        fs.mkdirSync(path.join(project, "src"), { recursive: true });
+        fs.writeFileSync(path.join(project, "src", "search.js"), "x\n");
+        fs.mkdirSync(path.join(project, ".claude", "handoff", "feat"), { recursive: true });
+        fs.writeFileSync(path.join(project, NOTE), `## Next\n\n- wire the filter\n\n## State\n\nHEAD ${sha}\n`);
+        git(project, "add", ".");
+        git(project, "commit", "-q", "-m", "feat(#3): code and note");
+
+        assert.match(runHook("session-start.mjs", project).out, /1 commit since/);
+      });
+
+      it("still reports an unknown sha when a note commit exists", () => {
+        const project = branchWithCommits("feat/search", ["feat(#3): add search"]);
+        commitNote(project, "deadbeef");
+
+        const { out } = runHook("session-start.mjs", project);
+
+        assert.match(out, /missing or not in this branch's history/);
+        assert.doesNotMatch(out, /commits? since/);
+      });
     });
 
     it("warns without a count when the note has no HEAD line", () => {
@@ -1759,8 +1866,8 @@ describe("context-nudge", () => {
   it("skips when the branch note was written after the session began", () => {
     const project = makeProject({}, { git: true });
     const branch = spawnSync("git", ["branch", "--show-current"], { cwd: project, encoding: "utf8" }).stdout.trim();
-    fs.mkdirSync(path.dirname(path.join(project, ".claude", "wip", `${branch}.md`)), { recursive: true });
-    fs.writeFileSync(path.join(project, ".claude", "wip", `${branch}.md`), "note");
+    fs.mkdirSync(path.dirname(path.join(project, ".claude", "handoff", `${branch}.md`)), { recursive: true });
+    fs.writeFileSync(path.join(project, ".claude", "handoff", `${branch}.md`), "note");
 
     assert.equal(prompt(project, transcript(project, long()), sessionId()).out, "");
   });
@@ -1768,13 +1875,15 @@ describe("context-nudge", () => {
   it("still nudges when the branch note was made by a hook", () => {
     const project = makeProject({}, { git: true });
     const branch = spawnSync("git", ["branch", "--show-current"], { cwd: project, encoding: "utf8" }).stdout.trim();
-    fs.mkdirSync(path.dirname(path.join(project, ".claude", "wip", `${branch}.md`)), { recursive: true });
+    fs.mkdirSync(path.dirname(path.join(project, ".claude", "handoff", `${branch}.md`)), { recursive: true });
     fs.writeFileSync(
-      path.join(project, ".claude", "wip", `${branch}.md`),
+      path.join(project, ".claude", "handoff", `${branch}.md`),
       "## Next\n\n- run /dev-kit:handoff for a full note\n",
     );
 
-    assert.match(JSON.parse(prompt(project, transcript(project, long()), sessionId()).out).systemMessage, /\/dev-kit:handoff/);
+    const message = JSON.parse(prompt(project, transcript(project, long()), sessionId()).out).systemMessage;
+    assert.match(message, /\/dev-kit:handoff/);
+    assert.ok(message.includes(`The note goes to .claude/handoff/${branch}.md.`));
   });
 
   describe("usage log", () => {
@@ -1864,6 +1973,33 @@ describe("session-state", () => {
       assert.equal(out, "");
       assert.equal(fs.existsSync(path.join(project, ".claude", "wip")), false);
     }
+  });
+
+  it("writes no wip note when a tracked handoff note exists", () => {
+    const project = cleanBranch("feat/x", ["feat: one"]);
+    fs.mkdirSync(path.join(project, ".claude", "handoff", "feat"), { recursive: true });
+    fs.writeFileSync(path.join(project, ".claude", "handoff", "feat", "x.md"), "# Handoff\n");
+    fs.writeFileSync(path.join(project, "a.txt"), "x");
+
+    const { code, out } = runHook("session-state.mjs", project);
+
+    assert.equal(code, 0);
+    assert.equal(out, "");
+    assert.equal(fs.existsSync(noteOf(project, "feat/x.md")), false);
+  });
+
+  it("does not list a handoff note under Done", () => {
+    const project = cleanBranch("feat/x", ["feat: one"]);
+    fs.mkdirSync(path.join(project, ".claude", "handoff"), { recursive: true });
+    fs.writeFileSync(path.join(project, ".claude", "handoff", "other.md"), "# Handoff\n");
+    fs.writeFileSync(path.join(project, "a.txt"), "x");
+
+    runHook("session-state.mjs", project);
+    const note = fs.readFileSync(noteOf(project, "feat/x.md"), "utf8");
+
+    assert.match(note, /^- uncommitted: a\.txt$/m);
+    assert.doesNotMatch(note, /\.claude\/handoff/);
+    assert.ok(note.includes("· 1 dirty files ·"));
   });
 
   it("keeps every line of a handoff note, adds one Auto line and replaces it on the next run", () => {

@@ -24,8 +24,8 @@ Quality workflow:
 
 Session memory:
 
-- Skill: `handoff`
-- Hooks: SessionStart (loads the working rules, the checks, the memory index `docs/memory.md` and the branch's handoff note), Context nudge (once per session, asks you to run `handoff` when the context is nearly full), session-state (on `SessionEnd` and `PreCompact`, writes or updates the branch's note in `.claude/wip/` with the commits and dirty file names, so a session closed without `handoff` still leaves a trail)
+- Skill: `handoff` (writes the tracked note `.claude/handoff/<branch>.md` and prints the git commands, the user runs them)
+- Hooks: SessionStart (loads the working rules, the checks, the memory index `docs/memory.md` and the branch's handoff note from `.claude/handoff/<branch>.md`, else `.claude/wip/<branch>.md`), Context nudge (once per session, asks you to run `handoff` when the context is nearly full), session-state (on `SessionEnd` and `PreCompact`, writes or updates the branch's note in `.claude/wip/` with the commits and dirty file names, so a session closed without `handoff` still leaves a trail, and writes nothing when the tracked note `.claude/handoff/<branch>.md` exists)
 - Memory store: the index `docs/memory.md` and topic files `docs/memory/<topic>.md`, written by Claude under the working rules and read on demand
 
 Safety guard:
