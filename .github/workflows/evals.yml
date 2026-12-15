@@ -1,10 +1,8 @@
 name: Evals
 
 on:
+  # Manual only. The suite calls the API and costs a lot of tokens, so it has no schedule.
   workflow_dispatch:
-  schedule:
-    # Weekly, Monday 06:00 UTC. The suite calls the API, so it does not run on every push.
-    - cron: "0 6 * * 1"
 
 permissions:
   contents: read
